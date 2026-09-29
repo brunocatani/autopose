@@ -1,0 +1,14 @@
+{
+  "form_id": "0001F90A",
+  "name": "Tin Can",
+  "grip": "power_wrap",
+  "intent": "Full wrap around the can body, thumb opposing, hand centred on the body.",
+  "fingers": {"thumb": "contact", "index": "contact", "middle": "contact", "ring": "contact", "pinky": "contact"},
+  "wrap": true,
+  "palm": "contact",
+  "thumb_opposition": true,
+  "axes": [{"object": [0, 0, 1], "hand": [0.34, 0, -0.94], "tolerance_deg": 15, "symmetric": true}],
+  "anchor": [0, 0, 5.5],
+  "anchor_hand": [6.4, -5.1, -0.4],
+  "anchor_range": 2.0
+}

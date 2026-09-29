@@ -1,0 +1,332 @@
+"""Grasp model: object placement + thumb base from the optimizer, finger curls by closure.
+
+Hand space (Offset Maker / ROCK grab-proxy frame): +X along the fingers, -Y out of
+the palm, -Z toward the thumb/index side. Objects are placed as
+hand = R (v - anchor) + position.
+"""
+import json
+import math
+
+import numpy as np
+
+from .geometry import Mesh
+from .rig import axis_angle_quat, quat_mul, quat_rotate, quat_to_matrix
+from .skin import HandSkin
+
+FINGERS = ('thumb', 'index', 'middle', 'ring', 'pinky')
+CONTACT_TARGET = -0.12        # skin overlap aimed for (owner: touch + slight overlap)
+MAX_OVERLAP = 0.30            # owner-confirmed maximum overlap (bottle reference)
+CURL_RANGE = (0.0, 1.35)
+THUMB_RANGE = (0.0, 1.8)
+PALM_CENTER = np.array([5.13, -1.1, -0.02])
+
+
+def unit(v):
+    v = np.asarray(v, float)
+    return v / np.linalg.norm(v)
+
+
+def rotation_between(a, b):
+    a, b = unit(a), unit(b)
+    axis = np.cross(a, b)
+    s = np.linalg.norm(axis)
+    c = float(np.dot(a, b))
+    if s < 1e-9:
+        if c > 0:
+            return np.array([0.0, 0.0, 0.0, 1.0])
+        perp = unit(np.cross(a, [1, 0, 0] if abs(a[0]) < 0.9 else [0, 1, 0]))
+        return np.append(perp, 0.0)
+    return axis_angle_quat(axis / s * math.atan2(s, c))
+
+
+def quat_to_rotvec(q):
+    q = q if q[3] >= 0 else -q
+    s = np.linalg.norm(q[:3])
+    if s < 1e-9:
+        return np.zeros(3)
+    return q[:3] / s * 2 * math.atan2(s, q[3])
+
+
+class Spec:
+    def __init__(self, data):
+        self.data = data
+        self.form_id = data['form_id']
+        self.name = data.get('name', '')
+        roles = data.get('fingers', {})
+        self.role = [roles.get(f, 'contact') for f in FINGERS]
+        self.relaxed_curl = data.get('relaxed_curl', 0.6)
+        # Which segments must reach the contact target: 'distal' (default, the
+        # fingertip pad) or 'any' (e.g. fingers hooked through a handle).
+        seg = data.get('contact_segments', {})
+        self.contact_segments = [seg.get(f, 'distal') for f in FINGERS]
+        self.wrap = data.get('wrap', False)
+        self.palm = data.get('palm', 'free')
+        self.axes = data.get('axes', [])
+        self.anchor = np.array(data['anchor'], float)
+        self.anchor_hand = np.array(data['anchor_hand'], float)
+        self.anchor_range = float(data.get('anchor_range', 2.5))
+        self.threads = data.get('threads', [])
+        self.touch = data.get('touch', [])
+        self.keep_free = data.get('keep_free', [])
+        self.opposition = data.get('thumb_opposition', False)
+
+    @staticmethod
+    def load(path):
+        return Spec(json.loads(path.read_text(encoding='utf-8')))
+
+
+class GraspModel:
+    """Evaluates a parameter vector: [object rotvec(3), anchor position(3), thumb base rotvec(3)]."""
+
+    DIM = 9
+
+    def __init__(self, triangles, spec, skin=None):
+        self.mesh = Mesh(triangles)
+        self.spec = spec
+        self.skin = skin or HandSkin()
+        self.rig = self.skin.rig
+        owner = self.skin.owner
+        self.finger_verts = [np.nonzero((owner >= 0) & (owner // 3 == f))[0] for f in range(5)]
+        # Closure only needs each finger's closest skin point; a third of the vertices,
+        # grouped per segment so the triangle prefilter stays tight, is enough.
+        self.closure_groups = [[np.nonzero(owner == f * 3 + k)[0][::3] for k in range(3)] for f in range(5)]
+        self.target_groups = [self.closure_groups[f][2:] if spec.contact_segments[f] == 'distal' else self.closure_groups[f]
+                              for f in range(5)]
+        self.segment_verts = [np.nonzero(owner == s)[0] for s in range(15)]
+        self.palm_verts = np.nonzero(owner < 0)[0]
+        self.base_rotation = self._initial_rotation()
+
+    # ------------------------------------------------------------------ setup
+    def _initial_rotation(self):
+        axes = self.spec.axes
+        if not axes:
+            return np.array([0.0, 0.0, 0.0, 1.0])
+        q = rotation_between(axes[0]['object'], axes[0]['hand'])
+        if len(axes) > 1:
+            # Twist about the first hand axis so the second object axis lands nearest its target.
+            h0 = unit(axes[0]['hand'])
+            o1 = quat_rotate(q, unit(axes[1]['object']))
+            t1 = unit(axes[1]['hand'])
+            o1p = unit(o1 - h0 * np.dot(o1, h0))
+            t1p = unit(t1 - h0 * np.dot(t1, h0))
+            angle = math.atan2(np.dot(np.cross(o1p, t1p), h0), np.dot(o1p, t1p))
+            q = quat_mul(axis_angle_quat(h0 * angle), q)
+        return q
+
+    def decode(self, x):
+        q = quat_mul(axis_angle_quat(x[0:3]), self.base_rotation)
+        position = self.spec.anchor_hand + x[3:6]
+        thumb_base = axis_angle_quat(x[6:9])
+        return q, position, thumb_base
+
+    # ------------------------------------------------------------- hand pose
+    def joints(self, curls, thumb_base):
+        values = np.repeat(np.asarray(curls, float), 3)
+        j = self.rig.joints_from_scalars(values)
+        j[0] = quat_mul(j[0], thumb_base)
+        return j
+
+    def posed(self, curls, thumb_base, q, position):
+        joints = self.joints(curls, thumb_base)
+        return (self.to_object(self.skin.pose(joints), q, position),
+                self.to_object(self.skin.anchors(joints), q, position))
+
+    def to_object(self, points, q, position):
+        r = quat_to_matrix(q)
+        return (points - position) @ r + self.spec.anchor
+
+    def finger_min_sd(self, verts_obj, anchors_obj, fingers, groups=None):
+        groups = groups or self.closure_groups
+        out = {}
+        for f in fingers:
+            best = 9.0
+            for idx in groups[f]:
+                p = verts_obj[idx]
+                near = np.linalg.norm(p - self.mesh.center, axis=1) < self.mesh.radius + 1.5
+                if near.any():
+                    sd, _, _ = self.work.signed_distance(p[near], anchors_obj[idx][near])
+                    best = min(best, float(sd.min()))
+            out[f] = best
+        return out
+
+    def close_fingers(self, q, position, thumb_base):
+        """Bisect each contact finger to the most-open curl that reaches the contact target."""
+        spec = self.spec
+        contact = [f for f in range(5) if spec.role[f] == 'contact']
+        lo = np.array([THUMB_RANGE[0] if f == 0 else CURL_RANGE[0] for f in range(5)])
+        hi = np.array([THUMB_RANGE[1] if f == 0 else CURL_RANGE[1] for f in range(5)])
+        curls = np.where(np.array(spec.role) == 'contact', hi, spec.relaxed_curl).astype(float)
+        # Most-open first: already at target when open means the object sits in the finger.
+        verts, anchors = self.posed(curls, thumb_base, q, position)
+        closed, _ = self.posed(np.where(np.array(spec.role) == 'contact', lo, spec.relaxed_curl), thumb_base, q, position)
+        both = np.concatenate([verts, closed])
+        self.work = self.mesh.cull(both.min(0) - 1.5, both.max(0) + 1.5)
+        m = self.finger_min_sd(verts, anchors, contact, self.target_groups)
+        active = [f for f in contact if m[f] > CONTACT_TARGET]
+        a = lo.copy()
+        b = curls.copy()
+        for _ in range(9):
+            if not active:
+                break
+            mid = curls.copy()
+            for f in active:
+                mid[f] = (a[f] + b[f]) / 2
+            verts, anchors = self.posed(mid, thumb_base, q, position)
+            m = self.finger_min_sd(verts, anchors, active, self.target_groups)
+            for f in active:
+                if m[f] <= CONTACT_TARGET:
+                    a[f] = mid[f]
+                else:
+                    b[f] = mid[f]
+        for f in active:
+            curls[f] = a[f] if a[f] > lo[f] else lo[f]
+        # Relaxed fingers open until they stop entering the object.
+        for f in range(5):
+            if spec.role[f] != 'relaxed':
+                continue
+            for _ in range(8):
+                verts, anchors = self.posed(curls, thumb_base, q, position)
+                if self.finger_min_sd(verts, anchors, [f])[f] > -0.05 or curls[f] >= hi[f]:
+                    break
+                curls[f] = min(hi[f], curls[f] + 0.12)
+        return curls
+
+    # --------------------------------------------------------------- scoring
+    def evaluate(self, x, detail=False):
+        q, position, thumb_base = self.decode(x)
+        curls = self.close_fingers(q, position, thumb_base)
+        joints = self.joints(curls, thumb_base)
+        verts = self.to_object(self.skin.pose(joints), q, position)
+        anchors = self.to_object(self.skin.anchors(joints), q, position)
+        sd = np.full(len(verts), 9.0)
+        normal = np.zeros_like(verts)
+        near = np.linalg.norm(verts - self.mesh.center, axis=1) < self.mesh.radius + 1.5
+        for group in self.segment_verts + [self.palm_verts]:
+            g = group[near[group]]
+            if len(g):
+                s, _, nrm = self.work.signed_distance(verts[g], anchors[g])
+                sd[g] = s
+                normal[g] = nrm
+        spec = self.spec
+        terms = {}
+        seg_min = np.array([sd[i].min() if len(i) else 9.0 for i in self.segment_verts])
+        palm_min = float(sd[self.palm_verts].min())
+
+        contact = [f for f in range(5) if spec.role[f] == 'contact']
+        t = 0.0
+        for f in contact:
+            m = seg_min[f * 3 + 2] if spec.contact_segments[f] == 'distal' else seg_min[f * 3:f * 3 + 3].min()
+            err = (m - CONTACT_TARGET) / 0.1
+            t += err * err * (1.0 if -MAX_OVERLAP <= m <= 0.02 else 4.0)
+        terms['contact'] = t
+
+        t = 0.0
+        if spec.wrap:
+            for f in contact:
+                if f == 0:
+                    continue
+                for s in (0, 1):
+                    t += max(0.0, seg_min[f * 3 + s] - 0.35) ** 2
+        terms['wrap'] = 3.0 * t
+
+        deep = np.clip(-sd - MAX_OVERLAP, 0, None)
+        terms['penetration'] = 40.0 * float((deep ** 2).sum()) + 10.0 * float(deep.max()) ** 2
+
+        pos, rot = self.rig.forward(joints)
+        ends = np.array([pos[i + 1] if i % 3 < 2 else pos[i] + quat_rotate(rot[i], np.array([1.1, 0, 0])) for i in range(15)])
+        wrist = np.zeros((5, 3))
+        p0 = self.to_object(np.concatenate([pos, wrist]), q, position)
+        p1 = self.to_object(np.concatenate([ends, pos[0::3]]), q, position)
+        terms['bone_crossing'] = 8.0 * float(self.work.segment_crossings(p0, p1).sum()) if len(self.work.a) else 0.0
+
+        if spec.palm == 'contact':
+            terms['palm'] = ((palm_min - CONTACT_TARGET) / 0.15) ** 2
+        elif spec.palm == 'clear':
+            terms['palm'] = 5.0 * max(0.0, 0.3 - palm_min) ** 2
+        else:
+            terms['palm'] = 0.0
+
+        r = quat_to_matrix(q)
+        t = 0.0
+        for axis in spec.axes:
+            got = r @ unit(axis['object'])
+            dot = float(np.dot(got, unit(axis['hand'])))
+            if axis.get('symmetric', False):
+                dot = abs(dot)
+            angle = math.degrees(math.acos(max(-1.0, min(1.0, dot))))
+            t += (max(0.0, angle - axis.get('tolerance_deg', 20)) / 10.0) ** 2
+        terms['axes'] = t
+
+        t = 0.0
+        pos_obj = self.to_object(pos, q, position)
+        ends_obj = self.to_object(ends, q, position)
+        for thread in spec.threads:
+            f = FINGERS.index(thread['finger'])
+            target = np.array(thread['point'], float)
+            dmin = min(_point_segment_distance(target, pos_obj[f * 3 + s], ends_obj[f * 3 + s]) for s in range(3))
+            t += (max(0.0, dmin - thread.get('radius', 0.8)) / 0.5) ** 2
+        terms['threads'] = t
+
+        t = 0.0
+        for touch in spec.touch:
+            f = FINGERS.index(touch['finger'])
+            idx = self.finger_verts[f]
+            touching = idx[sd[idx] < 0.05]
+            target = np.array(touch['point'], float)
+            if len(touching) == 0:
+                t += 4.0
+                continue
+            d = np.linalg.norm(verts[touching] - target, axis=1).min()
+            t += (max(0.0, d - touch.get('radius', 1.0)) / 0.5) ** 2
+        terms['touch'] = t
+
+        t = 0.0
+        for zone in spec.keep_free:
+            d = np.linalg.norm(verts - np.array(zone['point'], float), axis=1)
+            t += float((np.clip(zone['radius'] - d, 0, None) ** 2).sum())
+        terms['keep_free'] = 2.0 * t
+
+        t = 0.0
+        if spec.opposition:
+            thumb = self.finger_verts[0]
+            others = np.concatenate([self.finger_verts[f] for f in (1, 2, 3, 4) if spec.role[f] == 'contact'] + [self.palm_verts])
+            ti = thumb[sd[thumb] < 0.05]
+            oi = others[sd[others] < 0.05]
+            if len(ti) == 0 or len(oi) == 0:
+                t = 4.0
+            else:
+                nt = unit(normal[ti].mean(0))
+                no = unit(normal[oi].mean(0))
+                t = (max(0.0, float(np.dot(nt, no)) + 0.2) / 0.3) ** 2
+        terms['opposition'] = t
+
+        c = curls[1:]
+        roles = spec.role[1:]
+        t = 0.0
+        for i in range(3):
+            if roles[i] == 'contact' and roles[i + 1] == 'contact':
+                t += ((c[i] - c[i + 1]) / 0.25) ** 2
+        t += max(0.0, np.linalg.norm(x[6:9]) - 0.7) ** 2 * 10
+        if spec.wrap:
+            t += sum((max(0.0, c[i] - 1.0) / 0.1) ** 2 for i in range(4) if roles[i] == 'contact')
+        t += (max(0.0, np.linalg.norm(x[3:6]) - spec.anchor_range) / 0.5) ** 2
+        terms['natural'] = t
+
+        total = float(sum(terms.values()))
+        if not detail:
+            return total
+        return total, {
+            'terms': {k: round(v, 3) for k, v in terms.items()},
+            'curls': curls.round(3).tolist(),
+            'segment_min_sd': seg_min.round(3).tolist(),
+            'palm_min_sd': round(palm_min, 3),
+            'rotation': q.tolist(),
+            'position': position.tolist(),
+            'joints': joints.tolist(),
+        }
+
+
+def _point_segment_distance(p, a, b):
+    ab = b - a
+    t = np.clip(np.dot(p - a, ab) / max(np.dot(ab, ab), 1e-12), 0, 1)
+    return float(np.linalg.norm(p - (a + ab * t)))
