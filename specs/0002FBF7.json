@@ -1,0 +1,99 @@
+{
+  "form_id": "0002FBF7",
+  "name": "Dandy Boy Apples",
+  "grip": "box_end",
+  "intent": "Palm on the box end, thumb and fingers across the narrow width.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "contact",
+    "pinky": "contact"
+  },
+  "contact_segments": {
+    "thumb": "any",
+    "index": "any",
+    "middle": "any",
+    "ring": "any",
+    "pinky": "any"
+  },
+  "palm": "contact",
+  "thumb_opposition": true,
+  "axes": [
+    {
+      "object": [
+        0,
+        1,
+        0
+      ],
+      "hand": [
+        0,
+        1,
+        0
+      ],
+      "tolerance_deg": 25,
+      "symmetric": false
+    },
+    {
+      "object": [
+        1,
+        0,
+        0
+      ],
+      "hand": [
+        0,
+        0,
+        1
+      ],
+      "tolerance_deg": 30,
+      "symmetric": true
+    }
+  ],
+  "anchor": [
+    0,
+    6.6,
+    4.1
+  ],
+  "anchor_hand": [
+    6.0,
+    -1.3,
+    -0.2
+  ],
+  "anchor_range": 2.5,
+  "touch": [
+    {
+      "finger": "thumb",
+      "point": [
+        -4.3,
+        4.0,
+        4.1
+      ],
+      "radius": 3.0,
+      "side": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "below": -3.6
+      }
+    },
+    {
+      "finger": "index",
+      "point": [
+        4.3,
+        4.0,
+        4.1
+      ],
+      "radius": 3.0,
+      "side": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "above": 3.6
+      }
+    }
+  ]
+}

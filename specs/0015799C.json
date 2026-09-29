@@ -1,0 +1,114 @@
+{
+  "form_id": "0015799C",
+  "name": "Burnt Book",
+  "grip": "edge_pinch",
+  "intent": "Hold the book by its side edge, thumb on the front cover, fingers on the back cover.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "contact",
+    "pinky": "contact"
+  },
+  "contact_segments": {
+    "index": "any",
+    "middle": "any",
+    "ring": "any",
+    "pinky": "any"
+  },
+  "palm": "free",
+  "axes": [
+    {
+      "object": [
+        0,
+        0,
+        1
+      ],
+      "hand": [
+        0,
+        -0.3,
+        -0.95
+      ],
+      "tolerance_deg": 45,
+      "symmetric": false
+    },
+    {
+      "object": [
+        1,
+        0,
+        0
+      ],
+      "hand": [
+        -1,
+        0,
+        0
+      ],
+      "tolerance_deg": 35,
+      "symmetric": false
+    }
+  ],
+  "anchor": [
+    12.0,
+    1.0,
+    1.5
+  ],
+  "anchor_hand": [
+    8.5,
+    -3.2,
+    -2.5
+  ],
+  "anchor_range": 3.0,
+  "touch": [
+    {
+      "finger": "thumb",
+      "point": [
+        10.5,
+        1.0,
+        3.1
+      ],
+      "radius": 2.5,
+      "side": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "above": 2.4
+      }
+    },
+    {
+      "finger": "index",
+      "point": [
+        10.5,
+        1.0,
+        0
+      ],
+      "radius": 3.0,
+      "side": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "below": 0.7
+      }
+    },
+    {
+      "finger": "middle",
+      "point": [
+        10.5,
+        1.0,
+        0
+      ],
+      "radius": 3.5,
+      "side": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "below": 0.7
+      }
+    }
+  ]
+}

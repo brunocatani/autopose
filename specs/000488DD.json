@@ -1,0 +1,112 @@
+{
+  "form_id": "000488DD",
+  "name": "Small Dinner Plate",
+  "grip": "rim_pinch",
+  "intent": "Thumb on the top face near the rim, index and middle under the rim, plate extending away from the hand.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "relaxed",
+    "pinky": "relaxed"
+  },
+  "contact_segments": {
+    "index": "any",
+    "middle": "any"
+  },
+  "palm": "clear",
+  "axes": [
+    {
+      "object": [
+        0,
+        0,
+        1
+      ],
+      "hand": [
+        0,
+        -0.3,
+        -0.95
+      ],
+      "tolerance_deg": 45,
+      "symmetric": false
+    },
+    {
+      "object": [
+        1,
+        0,
+        0
+      ],
+      "hand": [
+        -1,
+        0,
+        0
+      ],
+      "tolerance_deg": 35,
+      "symmetric": false
+    }
+  ],
+  "anchor": [
+    8.8,
+    0,
+    0
+  ],
+  "anchor_hand": [
+    9.1,
+    -4.0,
+    -3.8
+  ],
+  "anchor_range": 3.0,
+  "touch": [
+    {
+      "finger": "thumb",
+      "point": [
+        8.3,
+        0,
+        0.6
+      ],
+      "radius": 1.8,
+      "side": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "above": 0.1
+      }
+    },
+    {
+      "finger": "index",
+      "point": [
+        8.3,
+        0,
+        -0.9
+      ],
+      "radius": 2.5,
+      "side": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "below": -0.4
+      }
+    },
+    {
+      "finger": "middle",
+      "point": [
+        8.3,
+        0,
+        -0.9
+      ],
+      "radius": 3.0,
+      "side": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "below": -0.4
+      }
+    }
+  ]
+}

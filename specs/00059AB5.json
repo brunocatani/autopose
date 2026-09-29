@@ -1,0 +1,28 @@
+{
+  "form_id": "00059AB5",
+  "name": "Cigarette",
+  "grip": "pinch",
+  "intent": "Thumb-index pinch near one end.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "relaxed",
+    "ring": "relaxed",
+    "pinky": "relaxed"
+  },
+  "relaxed_curl": 0.7,
+  "palm": "clear",
+  "thumb_opposition": true,
+  "axes": [],
+  "anchor": [
+    1.6,
+    0,
+    0
+  ],
+  "anchor_hand": [
+    9.1,
+    -4.0,
+    -3.8
+  ],
+  "anchor_range": 2.0
+}

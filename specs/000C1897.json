@@ -1,0 +1,27 @@
+{
+  "form_id": "000C1897",
+  "name": "Fusion Cell",
+  "grip": "tripod",
+  "intent": "Three-finger precision grip on the cell body.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "relaxed",
+    "pinky": "relaxed"
+  },
+  "palm": "clear",
+  "thumb_opposition": true,
+  "axes": [],
+  "anchor": [
+    0,
+    0,
+    2.85
+  ],
+  "anchor_hand": [
+    9.1,
+    -4.0,
+    -3.8
+  ],
+  "anchor_range": 2.5
+}

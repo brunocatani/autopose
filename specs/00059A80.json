@@ -1,0 +1,48 @@
+{
+  "form_id": "00059A80",
+  "name": "Metal Bucket",
+  "grip": "hook",
+  "intent": "Hook grip on the wire bail, thumb relaxed, bucket hanging below.",
+  "fingers": {
+    "thumb": "relaxed",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "contact",
+    "pinky": "contact"
+  },
+  "relaxed_curl": 0.7,
+  "contact_segments": {
+    "index": "any",
+    "middle": "any",
+    "ring": "any",
+    "pinky": "any"
+  },
+  "palm": "free",
+  "axes": [
+    {
+      "object": [
+        0,
+        1,
+        0
+      ],
+      "hand": [
+        0.34,
+        0,
+        -0.94
+      ],
+      "tolerance_deg": 25,
+      "symmetric": true
+    }
+  ],
+  "anchor": [
+    -10.2,
+    0,
+    30.8
+  ],
+  "anchor_hand": [
+    9.5,
+    -2.2,
+    -0.5
+  ],
+  "anchor_range": 2.5
+}

@@ -70,6 +70,8 @@ class Spec:
         self.touch = data.get('touch', [])
         self.keep_free = data.get('keep_free', [])
         self.opposition = data.get('thumb_opposition', False)
+        # Object points pinned near hand-space points, e.g. a pen's back end in the thumb web.
+        self.pins = data.get('pins', [])
 
     @staticmethod
     def load(path):
@@ -283,7 +285,24 @@ class GraspModel:
                 continue
             d = np.linalg.norm(verts[touching] - target, axis=1).min()
             t += (max(0.0, d - touch.get('radius', 1.0)) / 0.5) ** 2
+            side = touch.get('side')
+            if side:
+                # Which face: the touching skin must lie above/below a plane through the object.
+                along = verts[touching] @ unit(side['axis'])
+                if 'above' in side:
+                    t += (max(0.0, side['above'] - float(np.median(along))) / 0.2) ** 2
+                if 'below' in side:
+                    t += (max(0.0, float(np.median(along)) - side['below']) / 0.2) ** 2
         terms['touch'] = t
+
+        t = 0.0
+        if spec.pins:
+            r = quat_to_matrix(q)
+            for pin in spec.pins:
+                hand_point = r @ (np.array(pin['object_point'], float) - spec.anchor) + position
+                d = np.linalg.norm(hand_point - np.array(pin['hand_point'], float))
+                t += (max(0.0, d - pin.get('radius', 1.0)) / 0.5) ** 2
+        terms['pins'] = t
 
         t = 0.0
         for zone in spec.keep_free:
@@ -314,6 +333,9 @@ class GraspModel:
         t += max(0.0, np.linalg.norm(x[6:9]) - 0.7) ** 2 * 10
         if spec.wrap:
             t += sum((max(0.0, c[i] - 1.0) / 0.1) ** 2 for i in range(4) if roles[i] == 'contact')
+        else:
+            # Contact fingers may hyper-extend a little onto broad surfaces, not lie flat past open.
+            t += sum((max(0.0, c[i] - 1.05) / 0.15) ** 2 for i in range(4) if roles[i] == 'contact')
             if spec.opposition and spec.role[0] == 'contact':
                 # A wrapping thumb curls around the object instead of lying straight along it.
                 t += (max(0.0, curls[0] - 0.85) / 0.1) ** 2

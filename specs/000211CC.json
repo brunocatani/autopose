@@ -1,0 +1,63 @@
+{
+  "form_id": "000211CC",
+  "name": "Coffee Pot",
+  "grip": "handle_power",
+  "intent": "Fist around the side handle bar, fingers through the gap, pot upright, ready to pour.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "contact",
+    "pinky": "contact"
+  },
+  "contact_segments": {
+    "index": "any",
+    "middle": "any",
+    "ring": "any",
+    "pinky": "any"
+  },
+  "wrap": true,
+  "palm": "contact",
+  "thumb_opposition": true,
+  "axes": [
+    {
+      "object": [
+        0,
+        0,
+        1
+      ],
+      "hand": [
+        0,
+        0,
+        -1
+      ],
+      "tolerance_deg": 20,
+      "symmetric": false
+    },
+    {
+      "object": [
+        0,
+        1,
+        0
+      ],
+      "hand": [
+        0,
+        1,
+        0
+      ],
+      "tolerance_deg": 30,
+      "symmetric": false
+    }
+  ],
+  "anchor": [
+    0,
+    11.3,
+    13.5
+  ],
+  "anchor_hand": [
+    6.4,
+    -1.8,
+    -0.4
+  ],
+  "anchor_range": 3.0
+}

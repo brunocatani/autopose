@@ -1,0 +1,113 @@
+{
+  "form_id": "00059A82",
+  "name": "Cafeteria Tray",
+  "grip": "edge_pinch",
+  "intent": "Edge grip on the long side, thumb on top, fingers underneath, tray extending away.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "contact",
+    "pinky": "relaxed"
+  },
+  "contact_segments": {
+    "index": "any",
+    "middle": "any",
+    "ring": "any"
+  },
+  "palm": "clear",
+  "axes": [
+    {
+      "object": [
+        0,
+        0,
+        1
+      ],
+      "hand": [
+        0,
+        -0.3,
+        -0.95
+      ],
+      "tolerance_deg": 45,
+      "symmetric": false
+    },
+    {
+      "object": [
+        0,
+        1,
+        0
+      ],
+      "hand": [
+        -1,
+        0,
+        0
+      ],
+      "tolerance_deg": 35,
+      "symmetric": false
+    }
+  ],
+  "anchor": [
+    0,
+    11.6,
+    1.0
+  ],
+  "anchor_hand": [
+    9.1,
+    -4.0,
+    -3.8
+  ],
+  "anchor_range": 3.0,
+  "touch": [
+    {
+      "finger": "thumb",
+      "point": [
+        0,
+        10.5,
+        2.0
+      ],
+      "radius": 2.0,
+      "side": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "above": 1.4
+      }
+    },
+    {
+      "finger": "index",
+      "point": [
+        0,
+        10.5,
+        0
+      ],
+      "radius": 2.5,
+      "side": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "below": 0.4
+      }
+    },
+    {
+      "finger": "middle",
+      "point": [
+        0,
+        10.5,
+        0
+      ],
+      "radius": 3.0,
+      "side": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "below": 0.4
+      }
+    }
+  ]
+}

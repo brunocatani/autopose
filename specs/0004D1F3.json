@@ -1,0 +1,57 @@
+{
+  "form_id": "0004D1F3",
+  "name": "Ball-Peen Hammer",
+  "grip": "handle_power",
+  "intent": "Grip low on the handle, head beyond the thumb side, face pointing forward.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "contact",
+    "pinky": "contact"
+  },
+  "wrap": true,
+  "palm": "contact",
+  "thumb_opposition": true,
+  "axes": [
+    {
+      "object": [
+        0,
+        -1,
+        0
+      ],
+      "hand": [
+        0.34,
+        0,
+        -0.94
+      ],
+      "tolerance_deg": 20,
+      "symmetric": false
+    },
+    {
+      "object": [
+        1,
+        0,
+        0
+      ],
+      "hand": [
+        1,
+        0,
+        0
+      ],
+      "tolerance_deg": 35,
+      "symmetric": true
+    }
+  ],
+  "anchor": [
+    0,
+    10.0,
+    1.2
+  ],
+  "anchor_hand": [
+    6.4,
+    -2.2,
+    -0.4
+  ],
+  "anchor_range": 2.5
+}

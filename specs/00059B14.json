@@ -1,0 +1,43 @@
+{
+  "form_id": "00059B14",
+  "name": "Teddy Bear",
+  "grip": "power_wrap",
+  "intent": "Carry grip around one arm.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "contact",
+    "pinky": "contact"
+  },
+  "wrap": true,
+  "palm": "contact",
+  "thumb_opposition": true,
+  "axes": [
+    {
+      "object": [
+        1,
+        0,
+        0
+      ],
+      "hand": [
+        0.34,
+        0,
+        -0.94
+      ],
+      "tolerance_deg": 30,
+      "symmetric": true
+    }
+  ],
+  "anchor": [
+    11.0,
+    -3.3,
+    3.0
+  ],
+  "anchor_hand": [
+    6.4,
+    -3.9,
+    -0.4
+  ],
+  "anchor_range": 2.5
+}

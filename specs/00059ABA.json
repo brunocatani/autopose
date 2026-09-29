@@ -1,0 +1,114 @@
+{
+  "form_id": "00059ABA",
+  "name": "Cooking Pot",
+  "grip": "lug_hook",
+  "intent": "Fingers hooked under one side lug, thumb on top of it, pot upright beside the hand.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "contact",
+    "pinky": "contact"
+  },
+  "contact_segments": {
+    "index": "any",
+    "middle": "any",
+    "ring": "any",
+    "pinky": "any"
+  },
+  "palm": "free",
+  "axes": [
+    {
+      "object": [
+        0,
+        0,
+        1
+      ],
+      "hand": [
+        0,
+        0,
+        -1
+      ],
+      "tolerance_deg": 35,
+      "symmetric": false
+    },
+    {
+      "object": [
+        0,
+        1,
+        0
+      ],
+      "hand": [
+        0,
+        1,
+        0
+      ],
+      "tolerance_deg": 35,
+      "symmetric": false
+    }
+  ],
+  "anchor": [
+    0,
+    13.4,
+    18.0
+  ],
+  "anchor_hand": [
+    8.8,
+    -2.2,
+    -0.5
+  ],
+  "anchor_range": 3.0,
+  "touch": [
+    {
+      "finger": "thumb",
+      "point": [
+        0,
+        13.4,
+        18.7
+      ],
+      "radius": 1.5,
+      "side": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "above": 18.5
+      }
+    },
+    {
+      "finger": "index",
+      "point": [
+        0,
+        13.4,
+        17.4
+      ],
+      "radius": 1.5,
+      "side": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "below": 17.6
+      }
+    },
+    {
+      "finger": "middle",
+      "point": [
+        0,
+        13.4,
+        17.4
+      ],
+      "radius": 2.0,
+      "side": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "below": 17.6
+      }
+    }
+  ]
+}

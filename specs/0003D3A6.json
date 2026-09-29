@@ -1,0 +1,57 @@
+{
+  "form_id": "0003D3A6",
+  "name": "Sauce Pan",
+  "grip": "handle_power",
+  "intent": "Overhand power grip on the long handle, pan level and extending past the thumb side.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "contact",
+    "pinky": "contact"
+  },
+  "wrap": true,
+  "palm": "contact",
+  "thumb_opposition": true,
+  "axes": [
+    {
+      "object": [
+        0,
+        1,
+        0
+      ],
+      "hand": [
+        0.34,
+        0,
+        -0.94
+      ],
+      "tolerance_deg": 20,
+      "symmetric": false
+    },
+    {
+      "object": [
+        0,
+        0,
+        1
+      ],
+      "hand": [
+        0,
+        1,
+        0
+      ],
+      "tolerance_deg": 30,
+      "symmetric": false
+    }
+  ],
+  "anchor": [
+    0,
+    -13.5,
+    7.0
+  ],
+  "anchor_hand": [
+    6.4,
+    -2.2,
+    -0.4
+  ],
+  "anchor_range": 2.5
+}

@@ -1,0 +1,45 @@
+{
+  "form_id": "0005821A",
+  "name": "Pack of Cigarettes",
+  "grip": "box_pinch",
+  "intent": "Thumb on one broad face, index and middle on the other.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "relaxed",
+    "pinky": "relaxed"
+  },
+  "contact_segments": {
+    "middle": "any"
+  },
+  "palm": "clear",
+  "thumb_opposition": true,
+  "axes": [
+    {
+      "object": [
+        0,
+        1,
+        0
+      ],
+      "hand": [
+        0,
+        -0.3,
+        -0.95
+      ],
+      "tolerance_deg": 40,
+      "symmetric": true
+    }
+  ],
+  "anchor": [
+    0,
+    0,
+    5.2
+  ],
+  "anchor_hand": [
+    9.1,
+    -4.0,
+    -3.8
+  ],
+  "anchor_range": 2.5
+}
