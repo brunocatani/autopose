@@ -1,0 +1,58 @@
+{
+  "form_id": "000DF24D",
+  "name": "Burgundy Bottle",
+  "authored": "manual family neck_bottle",
+  "grip": "neck_wrap",
+  "intent": "Power grip around the neck or stem, item upright, thumb on top.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "contact",
+    "pinky": "contact"
+  },
+  "wrap": true,
+  "palm": "contact",
+  "thumb_opposition": true,
+  "axes": [
+    {
+      "object": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "hand": [
+        0.34,
+        0.0,
+        -0.94
+      ],
+      "tolerance_deg": 20,
+      "symmetric": false
+    }
+  ],
+  "anchor": [
+    0.036,
+    0.024,
+    23.305
+  ],
+  "anchor_hand": [
+    6.4,
+    -2.41,
+    -0.4
+  ],
+  "anchor_range": 2.0,
+  "prior": [
+    "bottle",
+    "cylinder_bottle"
+  ],
+  "keep_free": [
+    {
+      "point": [
+        0.109,
+        -0.017,
+        26.128
+      ],
+      "radius": 1.5
+    }
+  ]
+}

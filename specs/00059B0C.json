@@ -1,0 +1,54 @@
+{
+  "form_id": "00059B0C",
+  "name": "Brahmin Skull",
+  "authored": "manual family handle",
+  "grip": "handle_bar",
+  "intent": "Fist around the handle bar, fingers through the gap.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "contact",
+    "pinky": "contact"
+  },
+  "contact_segments": {
+    "index": "any",
+    "middle": "any",
+    "ring": "any",
+    "pinky": "any"
+  },
+  "wrap": true,
+  "palm": "contact",
+  "thumb_opposition": true,
+  "axes": [
+    {
+      "object": [
+        -0.1161,
+        0.3464,
+        0.9309
+      ],
+      "hand": [
+        0.34,
+        0.0,
+        -0.94
+      ],
+      "tolerance_deg": 25,
+      "symmetric": true
+    }
+  ],
+  "anchor": [
+    -11.393,
+    11.686,
+    27.644
+  ],
+  "anchor_hand": [
+    6.4,
+    -2.7,
+    -0.4
+  ],
+  "anchor_range": 2.5,
+  "prior": [
+    "mug",
+    "knife"
+  ]
+}

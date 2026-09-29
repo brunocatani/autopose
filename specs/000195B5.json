@@ -1,0 +1,80 @@
+{
+  "form_id": "000195B5",
+  "name": "Jack Cabot's Key",
+  "authored": "manual family pinch_thick",
+  "grip": "rim_pinch",
+  "intent": "Thumb and index pads pinch the flat end, the rest extending past the fingertips.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "relaxed",
+    "ring": "relaxed",
+    "pinky": "relaxed"
+  },
+  "relaxed_curl": 0.7,
+  "palm": "clear",
+  "thumb_opposition": true,
+  "axes": [
+    {
+      "object": [
+        0.07,
+        -0.986,
+        -0.1514
+      ],
+      "hand": [
+        0.5,
+        -0.45,
+        -0.74
+      ],
+      "tolerance_deg": 45,
+      "symmetric": false
+    },
+    {
+      "object": [
+        0.9439,
+        0.0163,
+        0.33
+      ],
+      "hand": [
+        0,
+        0.3,
+        0.95
+      ],
+      "tolerance_deg": 40,
+      "symmetric": true
+    }
+  ],
+  "anchor": [
+    -1.462,
+    13.988,
+    2.41
+  ],
+  "anchor_hand": [
+    9.1,
+    -4.0,
+    -3.8
+  ],
+  "anchor_range": 2.0,
+  "split": {
+    "axis": [
+      0.944,
+      0.016,
+      0.33
+    ],
+    "point": [
+      -1.462,
+      13.988,
+      2.41
+    ],
+    "a": [
+      "thumb"
+    ],
+    "b": [
+      "index"
+    ]
+  },
+  "prior": [
+    "pen"
+  ],
+  "prior_weight": 0.5
+}

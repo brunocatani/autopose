@@ -129,8 +129,16 @@ def _save(spec_id, hand, spec, mesh, triangles, name, x):
     return result
 
 
-def search(spec_ids, hands=run.HANDS, restarts=12, iterations=150, seed=0, force=False, workers=8, wave=WAVE, log=print):
-    pairs = [(s, h) for s in spec_ids for h in hands if force or not run.result_path(s, h).exists()]
+def _existing_energy(spec_id, hand):
+    path = run.result_path(spec_id, hand)
+    return json.loads(path.read_text(encoding='utf-8'))['energy'] if path.exists() else float('inf')
+
+
+def search(spec_ids, hands=run.HANDS, restarts=12, iterations=150, seed=0, force=False, workers=8, wave=WAVE,
+           keep_better=False, log=print):
+    """keep_better: search even where a result exists, but replace it only with a lower energy
+    (another seed's restarts for poses stuck in a poor local minimum)."""
+    pairs = [(s, h) for s in spec_ids for h in hands if force or keep_better or not run.result_path(s, h).exists()]
     # Similar mesh sizes per wave keep the kernel's per-block work even; one hand per wave.
     size = {s: len(np.load(assets.object_path(s))['triangles']) for s, _ in pairs}
     pairs.sort(key=lambda p: (p[1], size[p[0]]))
@@ -151,8 +159,13 @@ def search(spec_ids, hands=run.HANDS, restarts=12, iterations=150, seed=0, force
                 log(f'wave {k + 1}/{len(waves)} failed: {error!r}')
                 continue
             for item, x in zip(prepared, best):
-                result = _save(*item, x)
                 done += 1
+                previous = _existing_energy(item[0], item[1]) if keep_better else float('inf')
+                model = GraspModel(item[4], item[2], mesh=item[3])
+                if keep_better and model.evaluate(x) >= previous:
+                    log(f'{item[0]} {item[1]} kept {done}/{len(pairs)} energy {previous:.2f}')
+                    continue
+                result = _save(*item, x)
                 log(f'{item[0]} {item[1]} done {done}/{len(pairs)} energy {result["energy"]:.2f} '
                     f'({time.time() - started:.0f}s)')
 
@@ -168,12 +181,13 @@ def main():
     parser.add_argument('--wave', type=int, default=WAVE)
     parser.add_argument('--workers', type=int, default=8)
     parser.add_argument('--force', action='store_true')
+    parser.add_argument('--keep-better', action='store_true', help='replace a result only with a lower energy')
     args = parser.parse_args()
     ids = args.ids
     if args.all:
         ids = sorted({p.stem for p in run.SPECS.glob('*.json')} | {p.stem for p in run.AUTO_SPECS.glob('*.json')})
     search(ids, args.hands, args.restarts, args.iterations, args.seed, args.force, args.workers, args.wave,
-           lambda m: print(m, flush=True))
+           args.keep_better, lambda m: print(m, flush=True))
 
 
 if __name__ == '__main__':

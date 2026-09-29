@@ -1,0 +1,47 @@
+{
+  "form_id": "000822CB",
+  "name": "Shovel",
+  "authored": "manual family shaft_thin",
+  "grip": "shaft_power",
+  "intent": "Power grip around the handle or shaft.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "contact",
+    "pinky": "contact"
+  },
+  "wrap": true,
+  "palm": "contact",
+  "thumb_opposition": true,
+  "axes": [
+    {
+      "object": [
+        0.0,
+        -0.0163,
+        -0.9999
+      ],
+      "hand": [
+        0.34,
+        0.0,
+        -0.94
+      ],
+      "tolerance_deg": 20,
+      "symmetric": true
+    }
+  ],
+  "anchor": [
+    0.032,
+    0.381,
+    60.971
+  ],
+  "anchor_hand": [
+    6.4,
+    -2.4,
+    -0.4
+  ],
+  "anchor_range": 2.0,
+  "prior": [
+    "knife"
+  ]
+}

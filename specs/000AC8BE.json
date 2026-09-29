@@ -1,0 +1,58 @@
+{
+  "form_id": "000AC8BE",
+  "name": "Willow Rounded Vase",
+  "authored": "manual family neck_vase",
+  "grip": "neck_wrap",
+  "intent": "Power grip around the neck or stem, item upright, thumb on top.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "contact",
+    "pinky": "contact"
+  },
+  "wrap": true,
+  "palm": "contact",
+  "thumb_opposition": true,
+  "axes": [
+    {
+      "object": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "hand": [
+        0.34,
+        0.0,
+        -0.94
+      ],
+      "tolerance_deg": 20,
+      "symmetric": false
+    }
+  ],
+  "anchor": [
+    -0.082,
+    -0.268,
+    26.687
+  ],
+  "anchor_hand": [
+    6.4,
+    -5.67,
+    -0.4
+  ],
+  "anchor_range": 2.0,
+  "prior": [
+    "mug",
+    "cylinder_bottle"
+  ],
+  "keep_free": [
+    {
+      "point": [
+        -1.383,
+        -7.561,
+        49.956
+      ],
+      "radius": 1.5
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "form_id": "000E3782",
+  "name": "Sugar Bombs",
+  "authored": "manual family edge",
+  "grip": "edge_grip",
+  "intent": "Edge grip: thumb on the top face, fingers underneath, item extending away.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "contact",
+    "pinky": "relaxed"
+  },
+  "contact_segments": {
+    "thumb": "any",
+    "index": "any",
+    "middle": "any",
+    "ring": "any",
+    "pinky": "any"
+  },
+  "palm": "free",
+  "axes": [
+    {
+      "object": [
+        1.0,
+        0.0002,
+        0.0007
+      ],
+      "hand": [
+        0.0,
+        -0.3,
+        -0.95
+      ],
+      "tolerance_deg": 45,
+      "symmetric": true
+    },
+    {
+      "object": [
+        0.0005,
+        -0.9054,
+        -0.4245
+      ],
+      "hand": [
+        -1,
+        0,
+        0
+      ],
+      "tolerance_deg": 35,
+      "symmetric": false
+    }
+  ],
+  "anchor": [
+    -0.045,
+    -9.92,
+    6.66
+  ],
+  "anchor_hand": [
+    5.0,
+    -1.3,
+    -3.3
+  ],
+  "anchor_range": 4.5,
+  "split": {
+    "axis": [
+      1.0,
+      0.0,
+      0.001
+    ],
+    "point": [
+      -0.045,
+      -9.92,
+      6.66
+    ],
+    "a": [
+      "thumb"
+    ],
+    "b": [
+      "index",
+      "middle"
+    ]
+  },
+  "prior": [
+    "bowl"
+  ],
+  "prior_weight": 0.3
+}

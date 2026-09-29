@@ -1,0 +1,47 @@
+{
+  "form_id": "00059B11",
+  "name": "Ladle",
+  "authored": "manual family shaft_thin",
+  "grip": "shaft_power",
+  "intent": "Power grip around the handle or shaft.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "contact",
+    "pinky": "contact"
+  },
+  "wrap": true,
+  "palm": "contact",
+  "thumb_opposition": true,
+  "axes": [
+    {
+      "object": [
+        -0.0016,
+        0.2224,
+        -0.9749
+      ],
+      "hand": [
+        0.34,
+        0.0,
+        -0.94
+      ],
+      "tolerance_deg": 20,
+      "symmetric": true
+    }
+  ],
+  "anchor": [
+    0.013,
+    1.573,
+    3.843
+  ],
+  "anchor_hand": [
+    6.4,
+    -1.8,
+    -0.4
+  ],
+  "anchor_range": 2.0,
+  "prior": [
+    "knife"
+  ]
+}

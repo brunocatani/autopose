@@ -1,0 +1,54 @@
+{
+  "form_id": "00140C3B",
+  "name": "Inactive Distress Pulser",
+  "authored": "manual family handle",
+  "grip": "handle_bar",
+  "intent": "Fist around the handle bar, fingers through the gap.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "contact",
+    "pinky": "contact"
+  },
+  "contact_segments": {
+    "index": "any",
+    "middle": "any",
+    "ring": "any",
+    "pinky": "any"
+  },
+  "wrap": true,
+  "palm": "contact",
+  "thumb_opposition": true,
+  "axes": [
+    {
+      "object": [
+        -0.003,
+        -0.0008,
+        1.0
+      ],
+      "hand": [
+        0.34,
+        0.0,
+        -0.94
+      ],
+      "tolerance_deg": 25,
+      "symmetric": true
+    }
+  ],
+  "anchor": [
+    -0.0,
+    -4.82,
+    33.74
+  ],
+  "anchor_hand": [
+    6.4,
+    -1.3,
+    -0.4
+  ],
+  "anchor_range": 2.5,
+  "prior": [
+    "mug",
+    "knife"
+  ]
+}

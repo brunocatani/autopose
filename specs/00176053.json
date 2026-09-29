@@ -1,0 +1,58 @@
+{
+  "form_id": "00176053",
+  "name": "Large Beaker",
+  "authored": "manual family neck_body",
+  "grip": "neck_wrap",
+  "intent": "Power grip around the neck or stem, item upright, thumb on top.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "contact",
+    "pinky": "contact"
+  },
+  "wrap": true,
+  "palm": "contact",
+  "thumb_opposition": true,
+  "axes": [
+    {
+      "object": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "hand": [
+        0.34,
+        0.0,
+        -0.94
+      ],
+      "tolerance_deg": 20,
+      "symmetric": false
+    }
+  ],
+  "anchor": [
+    -0.421,
+    0.022,
+    3.331
+  ],
+  "anchor_hand": [
+    6.4,
+    -6.49,
+    -0.4
+  ],
+  "anchor_range": 2.0,
+  "prior": [
+    "mug",
+    "cylinder_bottle"
+  ],
+  "keep_free": [
+    {
+      "point": [
+        -0.396,
+        0.021,
+        12.3
+      ],
+      "radius": 1.5
+    }
+  ]
+}

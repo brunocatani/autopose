@@ -1,0 +1,87 @@
+{
+  "form_id": "0005E1B1",
+  "name": "Glass Barrel Red Vase",
+  "authored": "manual family rim_top",
+  "grip": "rim_hook",
+  "intent": "Fingers hooked inside the rim, thumb on the outside wall.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "contact",
+    "pinky": "relaxed"
+  },
+  "contact_segments": {
+    "thumb": "any",
+    "index": "any",
+    "middle": "any",
+    "ring": "any",
+    "pinky": "any"
+  },
+  "palm": "free",
+  "thumb_opposition": true,
+  "axes": [
+    {
+      "object": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "hand": [
+        1,
+        0,
+        0
+      ],
+      "tolerance_deg": 35,
+      "symmetric": false
+    },
+    {
+      "object": [
+        -0.9811,
+        0.1936,
+        0.0
+      ],
+      "hand": [
+        0,
+        -1,
+        0
+      ],
+      "tolerance_deg": 40,
+      "symmetric": false
+    }
+  ],
+  "anchor": [
+    -10.047,
+    2.532,
+    41.111
+  ],
+  "anchor_hand": [
+    6.0,
+    -2.0,
+    -2.5
+  ],
+  "anchor_range": 3.0,
+  "split": {
+    "axis": [
+      -0.981,
+      0.194,
+      0.0
+    ],
+    "point": [
+      -10.047,
+      2.532,
+      41.111
+    ],
+    "a": [
+      "thumb"
+    ],
+    "b": [
+      "index",
+      "middle"
+    ]
+  },
+  "prior": [
+    "mug"
+  ],
+  "prior_weight": 0.3
+}

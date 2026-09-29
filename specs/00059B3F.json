@@ -1,0 +1,80 @@
+{
+  "form_id": "00059B3F",
+  "name": "Handcuffs",
+  "authored": "manual family pinch_thick",
+  "grip": "rim_pinch",
+  "intent": "Thumb and index pads pinch the flat end, the rest extending past the fingertips.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "relaxed",
+    "ring": "relaxed",
+    "pinky": "relaxed"
+  },
+  "relaxed_curl": 0.7,
+  "palm": "clear",
+  "thumb_opposition": true,
+  "axes": [
+    {
+      "object": [
+        0.9441,
+        0.3296,
+        0.0013
+      ],
+      "hand": [
+        0.5,
+        -0.45,
+        -0.74
+      ],
+      "tolerance_deg": 45,
+      "symmetric": false
+    },
+    {
+      "object": [
+        -0.0066,
+        0.0151,
+        0.9999
+      ],
+      "hand": [
+        0,
+        0.3,
+        0.95
+      ],
+      "tolerance_deg": 40,
+      "symmetric": true
+    }
+  ],
+  "anchor": [
+    -11.792,
+    -0.826,
+    0.66
+  ],
+  "anchor_hand": [
+    9.1,
+    -4.0,
+    -3.8
+  ],
+  "anchor_range": 2.0,
+  "split": {
+    "axis": [
+      -0.007,
+      0.015,
+      1.0
+    ],
+    "point": [
+      -11.792,
+      -0.826,
+      0.66
+    ],
+    "a": [
+      "thumb"
+    ],
+    "b": [
+      "index"
+    ]
+  },
+  "prior": [
+    "pen"
+  ],
+  "prior_weight": 0.5
+}

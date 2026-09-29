@@ -1,0 +1,47 @@
+{
+  "form_id": "000AF88F",
+  "name": "Hoe",
+  "authored": "manual family shaft_thin",
+  "grip": "shaft_power",
+  "intent": "Power grip around the handle or shaft.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "contact",
+    "pinky": "contact"
+  },
+  "wrap": true,
+  "palm": "contact",
+  "thumb_opposition": true,
+  "axes": [
+    {
+      "object": [
+        0.0002,
+        0.4105,
+        0.9118
+      ],
+      "hand": [
+        0.34,
+        0.0,
+        -0.94
+      ],
+      "tolerance_deg": 20,
+      "symmetric": true
+    }
+  ],
+  "anchor": [
+    1.646,
+    -9.826,
+    -29.115
+  ],
+  "anchor_hand": [
+    6.4,
+    -2.57,
+    -0.4
+  ],
+  "anchor_range": 2.0,
+  "prior": [
+    "knife"
+  ]
+}

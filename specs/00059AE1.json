@@ -1,0 +1,47 @@
+{
+  "form_id": "00059AE1",
+  "name": "Table Knife",
+  "authored": "manual family shaft_handle",
+  "grip": "shaft_power",
+  "intent": "Power grip around the handle or shaft.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "contact",
+    "pinky": "contact"
+  },
+  "wrap": true,
+  "palm": "contact",
+  "thumb_opposition": true,
+  "axes": [
+    {
+      "object": [
+        -0.0118,
+        0.9999,
+        -0.0
+      ],
+      "hand": [
+        0.34,
+        0.0,
+        -0.94
+      ],
+      "tolerance_deg": 20,
+      "symmetric": true
+    }
+  ],
+  "anchor": [
+    0.088,
+    -5.912,
+    0.253
+  ],
+  "anchor_hand": [
+    6.4,
+    -2.06,
+    -0.4
+  ],
+  "anchor_range": 2.0,
+  "prior": [
+    "knife"
+  ]
+}

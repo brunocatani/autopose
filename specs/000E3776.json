@@ -1,0 +1,87 @@
+{
+  "form_id": "000E3776",
+  "name": "Unused Enamel Bucket",
+  "authored": "manual family rim_top",
+  "grip": "rim_hook",
+  "intent": "Fingers hooked inside the rim, thumb on the outside wall.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "contact",
+    "pinky": "relaxed"
+  },
+  "contact_segments": {
+    "thumb": "any",
+    "index": "any",
+    "middle": "any",
+    "ring": "any",
+    "pinky": "any"
+  },
+  "palm": "free",
+  "thumb_opposition": true,
+  "axes": [
+    {
+      "object": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "hand": [
+        1,
+        0,
+        0
+      ],
+      "tolerance_deg": 35,
+      "symmetric": false
+    },
+    {
+      "object": [
+        -0.3637,
+        -0.9315,
+        0.0
+      ],
+      "hand": [
+        0,
+        -1,
+        0
+      ],
+      "tolerance_deg": 40,
+      "symmetric": false
+    }
+  ],
+  "anchor": [
+    -5.101,
+    -12.975,
+    25.846
+  ],
+  "anchor_hand": [
+    6.0,
+    -2.0,
+    -2.5
+  ],
+  "anchor_range": 3.0,
+  "split": {
+    "axis": [
+      -0.364,
+      -0.932,
+      0.0
+    ],
+    "point": [
+      -5.101,
+      -12.975,
+      25.846
+    ],
+    "a": [
+      "thumb"
+    ],
+    "b": [
+      "index",
+      "middle"
+    ]
+  },
+  "prior": [
+    "mug"
+  ],
+  "prior_weight": 0.3
+}

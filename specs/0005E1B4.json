@@ -1,0 +1,58 @@
+{
+  "form_id": "0005E1B4",
+  "name": "Glass Vaulted Teal Vase",
+  "authored": "manual family neck_vase",
+  "grip": "neck_wrap",
+  "intent": "Power grip around the neck or stem, item upright, thumb on top.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "contact",
+    "pinky": "contact"
+  },
+  "wrap": true,
+  "palm": "contact",
+  "thumb_opposition": true,
+  "axes": [
+    {
+      "object": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "hand": [
+        0.34,
+        0.0,
+        -0.94
+      ],
+      "tolerance_deg": 20,
+      "symmetric": false
+    }
+  ],
+  "anchor": [
+    0.016,
+    0.702,
+    26.395
+  ],
+  "anchor_hand": [
+    6.4,
+    -6.22,
+    -0.4
+  ],
+  "anchor_range": 2.0,
+  "prior": [
+    "mug",
+    "cylinder_bottle"
+  ],
+  "keep_free": [
+    {
+      "point": [
+        -4.698,
+        -3.797,
+        51.175
+      ],
+      "radius": 1.5
+    }
+  ]
+}

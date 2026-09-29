@@ -1,0 +1,48 @@
+{
+  "form_id": "00059B44",
+  "name": "Scissors",
+  "authored": "manual family shaft_handle",
+  "grip": "shaft_power",
+  "intent": "Power grip around the handle or shaft.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "contact",
+    "pinky": "contact"
+  },
+  "wrap": true,
+  "palm": "contact",
+  "thumb_opposition": true,
+  "axes": [
+    {
+      "object": [
+        -0.0185,
+        -0.9998,
+        -0.001
+      ],
+      "hand": [
+        0.34,
+        0.0,
+        -0.94
+      ],
+      "tolerance_deg": 20,
+      "symmetric": true
+    }
+  ],
+  "anchor": [
+    0.476,
+    6.293,
+    -0.007
+  ],
+  "anchor_hand": [
+    6.4,
+    -4.18,
+    -0.4
+  ],
+  "anchor_range": 2.0,
+  "prior": [
+    "cylinder_bottle",
+    "bottle"
+  ]
+}

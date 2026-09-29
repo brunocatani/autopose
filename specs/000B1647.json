@@ -1,0 +1,58 @@
+{
+  "form_id": "000B1647",
+  "name": "Vase",
+  "authored": "manual family neck_vase",
+  "grip": "neck_wrap",
+  "intent": "Power grip around the neck or stem, item upright, thumb on top.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "contact",
+    "pinky": "contact"
+  },
+  "wrap": true,
+  "palm": "contact",
+  "thumb_opposition": true,
+  "axes": [
+    {
+      "object": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "hand": [
+        0.34,
+        0.0,
+        -0.94
+      ],
+      "tolerance_deg": 20,
+      "symmetric": false
+    }
+  ],
+  "anchor": [
+    0.015,
+    -0.003,
+    34.489
+  ],
+  "anchor_hand": [
+    6.4,
+    -4.1,
+    -0.4
+  ],
+  "anchor_range": 2.0,
+  "prior": [
+    "bottle",
+    "cylinder_bottle"
+  ],
+  "keep_free": [
+    {
+      "point": [
+        -0.02,
+        -0.008,
+        38.26
+      ],
+      "radius": 1.5
+    }
+  ]
+}

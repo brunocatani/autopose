@@ -1,43 +1,44 @@
 {
   "form_id": "0015799C",
   "name": "Burnt Book",
-  "grip": "edge_web",
-  "intent": "Side edge seated deep in the thumb web, thumb on the front cover, fingers flat on the back cover.",
+  "authored": "manual family edge",
+  "grip": "edge_grip",
+  "intent": "Edge grip: thumb on the top face, fingers underneath, item extending away.",
   "fingers": {
     "thumb": "contact",
     "index": "contact",
     "middle": "contact",
     "ring": "contact",
-    "pinky": "contact"
+    "pinky": "relaxed"
   },
   "contact_segments": {
+    "thumb": "any",
     "index": "any",
     "middle": "any",
     "ring": "any",
     "pinky": "any"
   },
   "palm": "free",
-  "prior_weight": 0.3,
   "axes": [
     {
       "object": [
-        0,
-        0,
-        1
+        0.0201,
+        -0.0159,
+        0.9997
       ],
       "hand": [
-        0,
+        0.0,
         -0.3,
         -0.95
       ],
-      "tolerance_deg": 40,
-      "symmetric": false
+      "tolerance_deg": 45,
+      "symmetric": true
     },
     {
       "object": [
-        1,
-        0,
-        0
+        -0.4512,
+        0.8921,
+        0.0232
       ],
       "hand": [
         -1,
@@ -49,9 +50,9 @@
     }
   ],
   "anchor": [
-    12.0,
-    1.0,
-    1.5
+    -3.777,
+    9.734,
+    1.779
   ],
   "anchor_hand": [
     6.6,
@@ -59,60 +60,27 @@
     -3.0
   ],
   "anchor_range": 3.0,
-  "touch": [
-    {
-      "finger": "thumb",
-      "point": [
-        10.0,
-        1.0,
-        3.1
-      ],
-      "radius": 3.0,
-      "side": {
-        "axis": [
-          0,
-          0,
-          1
-        ],
-        "above": 2.4
-      }
-    },
-    {
-      "finger": "index",
-      "point": [
-        9.0,
-        1.0,
-        0
-      ],
-      "radius": 3.5,
-      "side": {
-        "axis": [
-          0,
-          0,
-          1
-        ],
-        "below": 0.7
-      }
-    },
-    {
-      "finger": "middle",
-      "point": [
-        9.0,
-        1.0,
-        0
-      ],
-      "radius": 4.0,
-      "side": {
-        "axis": [
-          0,
-          0,
-          1
-        ],
-        "below": 0.7
-      }
-    }
-  ],
+  "split": {
+    "axis": [
+      0.02,
+      -0.016,
+      1.0
+    ],
+    "point": [
+      -3.777,
+      9.734,
+      1.779
+    ],
+    "a": [
+      "thumb"
+    ],
+    "b": [
+      "index",
+      "middle"
+    ]
+  },
   "prior": [
-    "all"
-  ]
+    "bowl"
+  ],
+  "prior_weight": 0.3
 }
