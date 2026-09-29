@@ -9,6 +9,7 @@ import math
 
 import numpy as np
 
+from . import fastrig
 from .geometry import Mesh
 from .rig import axis_angle_quat, quat_mul, quat_rotate, quat_to_matrix
 from .skin import HandSkin
@@ -95,6 +96,13 @@ class GraspModel:
         self.segment_verts = [np.nonzero(owner == s)[0] for s in range(15)]
         self.palm_verts = np.nonzero(owner < 0)[0]
         self.base_rotation = self._initial_rotation()
+        self._rest = np.ascontiguousarray(self.rig.rest)
+        self._closed = np.ascontiguousarray(self.rig.closed)
+        self._open = np.ascontiguousarray(self.rig.open)
+        self._weights = np.ascontiguousarray(self.skin.weights)
+        self._local = np.ascontiguousarray(self.skin.local)
+        self._anchor_local = np.ascontiguousarray(self.skin.anchor_local)
+        self._owner = np.ascontiguousarray(self.skin.owner.astype(np.int64))
 
     # ------------------------------------------------------------------ setup
     def _initial_rotation(self):
@@ -121,15 +129,13 @@ class GraspModel:
 
     # ------------------------------------------------------------- hand pose
     def joints(self, curls, thumb_base):
-        values = np.repeat(np.asarray(curls, float), 3)
-        j = self.rig.joints_from_scalars(values)
-        j[0] = quat_mul(j[0], thumb_base)
-        return j
+        return fastrig.curl_joints(self._closed, self._open, np.asarray(curls, float), np.asarray(thumb_base, float))
 
     def posed(self, curls, thumb_base, q, position):
-        joints = self.joints(curls, thumb_base)
-        return (self.to_object(self.skin.pose(joints), q, position),
-                self.to_object(self.skin.anchors(joints), q, position))
+        """Skin vertices and their in-hand anchors, in object space."""
+        pos, _, mats = fastrig.forward(self._rest, self.joints(curls, thumb_base))
+        return fastrig.skin(self._weights, self._local, self._anchor_local, self._owner, pos, mats,
+                            quat_to_matrix(q), np.asarray(position, float), self.spec.anchor)
 
     def to_object(self, points, q, position):
         r = quat_to_matrix(q)
@@ -196,8 +202,7 @@ class GraspModel:
         q, position, thumb_base = self.decode(x)
         curls = self.close_fingers(q, position, thumb_base)
         joints = self.joints(curls, thumb_base)
-        verts = self.to_object(self.skin.pose(joints), q, position)
-        anchors = self.to_object(self.skin.anchors(joints), q, position)
+        verts, anchors = self.posed(curls, thumb_base, q, position)
         sd = np.full(len(verts), 9.0)
         normal = np.zeros_like(verts)
         near = np.linalg.norm(verts - self.mesh.center, axis=1) < self.mesh.radius + 1.5
@@ -232,8 +237,8 @@ class GraspModel:
         deep = np.clip(-sd - MAX_OVERLAP, 0, None)
         terms['penetration'] = 40.0 * float((deep ** 2).sum()) + 10.0 * float(deep.max()) ** 2
 
-        pos, rot = self.rig.forward(joints)
-        ends = np.array([pos[i + 1] if i % 3 < 2 else pos[i] + quat_rotate(rot[i], np.array([1.1, 0, 0])) for i in range(15)])
+        pos, _, mats = fastrig.forward(self._rest, joints)
+        ends = np.array([pos[i + 1] if i % 3 < 2 else pos[i] + mats[i][:, 0] * 1.1 for i in range(15)])
         wrist = np.zeros((5, 3))
         p0 = self.to_object(np.concatenate([pos, wrist]), q, position)
         p1 = self.to_object(np.concatenate([ends, pos[0::3]]), q, position)
@@ -309,6 +314,9 @@ class GraspModel:
         t += max(0.0, np.linalg.norm(x[6:9]) - 0.7) ** 2 * 10
         if spec.wrap:
             t += sum((max(0.0, c[i] - 1.0) / 0.1) ** 2 for i in range(4) if roles[i] == 'contact')
+            if spec.opposition and spec.role[0] == 'contact':
+                # A wrapping thumb curls around the object instead of lying straight along it.
+                t += (max(0.0, curls[0] - 0.85) / 0.1) ** 2
         t += (max(0.0, np.linalg.norm(x[3:6]) - spec.anchor_range) / 0.5) ** 2
         terms['natural'] = t
 

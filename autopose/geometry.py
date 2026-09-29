@@ -1,11 +1,13 @@
 """Point/segment queries against an object triangle mesh (numpy, no external deps)."""
 import numpy as np
 
+from . import fastgeo
+
 
 class Mesh:
     def __init__(self, triangles):
         self.tri = np.asarray(triangles, float)
-        self.a, self.b, self.c = self.tri[:, 0], self.tri[:, 1], self.tri[:, 2]
+        self.a, self.b, self.c = (np.ascontiguousarray(self.tri[:, k]) for k in range(3))
         n = np.cross(self.b - self.a, self.c - self.a)
         area = np.linalg.norm(n, axis=1, keepdims=True)
         self.normal = n / np.where(area < 1e-12, 1.0, area)
@@ -68,7 +70,7 @@ class Mesh:
             return self
         sub = Mesh.__new__(Mesh)
         sub.tri = self.tri[keep]
-        sub.a, sub.b, sub.c = self.a[keep], self.b[keep], self.c[keep]
+        sub.a, sub.b, sub.c = (np.ascontiguousarray(x[keep]) for x in (self.a, self.b, self.c))
         sub.normal = self.normal[keep]
         sub.sheet = self.sheet[keep]
         sub.voxel, sub.grid_lo, sub.exterior = self.voxel, self.grid_lo, self.exterior
@@ -84,30 +86,10 @@ class Mesh:
 
     def closest(self, p):
         """Unsigned distance, closest point and triangle index for points p (N, 3)."""
-        best_d = np.full(len(p), np.inf)
-        best_q = np.zeros_like(p)
-        best_i = np.zeros(len(p), int)
         if len(self.a) == 0 or len(p) == 0:
-            return best_d, best_q, best_i
-        # Bounding-sphere prefilter: a triangle can only win for a point if its
-        # lower bound beats that point's best upper bound.
+            return np.full(len(p), np.inf), np.zeros_like(p), np.zeros(len(p), int)
         centroid, radius = self._bounds()
-        dc = np.linalg.norm(p[:, None] - centroid[None], axis=-1)
-        upper = (dc + radius[None]).min(1)
-        candidates = np.nonzero(((dc - radius[None]) <= upper[:, None]).any(0))[0]
-        a_all, b_all, c_all = self.a[candidates], self.b[candidates], self.c[candidates]
-        step = max(1, 200000 // len(p))
-        for s in range(0, len(candidates), step):
-            a, b, c = a_all[None, s:s + step], b_all[None, s:s + step], c_all[None, s:s + step]
-            q = _closest_point_on_triangles(p[:, None], a, b, c)
-            d = np.linalg.norm(p[:, None] - q, axis=-1)
-            j = d.argmin(1)
-            dm = d[np.arange(len(p)), j]
-            m = dm < best_d
-            best_d[m] = dm[m]
-            best_q[m] = q[np.arange(len(p)), j][m]
-            best_i[m] = candidates[s + j[m]]
-        return best_d, best_q, best_i
+        return fastgeo.closest(np.ascontiguousarray(p, float), self.a, self.b, self.c, centroid, radius)
 
     def winding(self, p):
         w = np.zeros(len(p))
@@ -147,20 +129,13 @@ class Mesh:
 
     def segment_crossings(self, p0, p1):
         """Number of triangle crossings of each segment p0->p1 (M, 3)."""
-        e1 = self.b - self.a
-        e2 = self.c - self.a
-        d = p1 - p0
-        h = np.cross(d[:, None], e2[None])
-        det = (e1[None] * h).sum(-1)
-        ok = np.abs(det) > 1e-9
-        inv = np.where(ok, 1.0 / np.where(ok, det, 1.0), 0.0)
-        s = p0[:, None] - self.a[None]
-        u = (s * h).sum(-1) * inv
-        qv = np.cross(s, e1[None])
-        v = (d[:, None] * qv).sum(-1) * inv
-        t = (e2[None] * qv).sum(-1) * inv
-        hit = ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 0) & (t < 1)
-        return hit.sum(1)
+        if len(self.a) == 0:
+            return np.zeros(len(p0), int)
+        if not hasattr(self, '_tlo'):
+            self._tlo = self.tri.min(1)
+            self._tri_hi = self.tri.max(1)
+        return fastgeo.segment_crossings(np.ascontiguousarray(p0, float), np.ascontiguousarray(p1, float),
+                                         self.a, self.b, self.c, self._tlo, self._tri_hi)
 
 
 def _closest_point_on_triangles(p, a, b, c):
