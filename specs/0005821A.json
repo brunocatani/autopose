@@ -41,5 +41,9 @@
     -4.0,
     -3.8
   ],
-  "anchor_range": 2.5
+  "anchor_range": 2.5,
+  "prior": [
+    "pen",
+    "phone"
+  ]
 }

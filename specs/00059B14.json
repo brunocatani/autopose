@@ -39,5 +39,9 @@
     -3.9,
     -0.4
   ],
-  "anchor_range": 2.5
+  "anchor_range": 2.5,
+  "prior": [
+    "cylinder_bottle",
+    "bottle"
+  ]
 }

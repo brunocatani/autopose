@@ -69,5 +69,9 @@
       ],
       "radius": 1.8
     }
+  ],
+  "prior": [
+    "teapot",
+    "mug"
   ]
 }

@@ -11,6 +11,7 @@ import numpy as np
 
 from . import fastrig
 from .geometry import Mesh
+from .prior import PRIOR_PATH, HandPrior, frik_bends
 from .rig import axis_angle_quat, quat_mul, quat_rotate, quat_to_matrix
 from .skin import HandSkin
 
@@ -72,6 +73,10 @@ class Spec:
         self.opposition = data.get('thumb_opposition', False)
         # Object points pinned near hand-space points, e.g. a pen's back end in the thumb web.
         self.pins = data.get('pins', [])
+        # Recorded-grasp categories (OakInk) whose finger-bend statistics this grip should follow.
+        self.prior_categories = data.get('prior', [])
+        # Support grips (object resting on an open hand) are rare in grasp data; they turn it down.
+        self.prior_weight = float(data.get('prior_weight', 1.0))
 
     @staticmethod
     def load(path):
@@ -107,6 +112,7 @@ class GraspModel:
         self._anchor_local = np.ascontiguousarray(self.skin.anchor_local)
         self._owner = np.ascontiguousarray(self.skin.owner.astype(np.int64))
         self._bias = np.zeros(5)
+        self.prior = HandPrior(spec.prior_categories) if PRIOR_PATH.exists() else None
 
     # ------------------------------------------------------------------ setup
     def _initial_rotation(self):
@@ -335,8 +341,13 @@ class GraspModel:
             if roles[i] == 'contact' and roles[i + 1] == 'contact':
                 t += ((c[i] - c[i + 1]) / 0.25) ** 2
         t += max(0.0, np.linalg.norm(x[6:9]) - 0.7) ** 2 * 10
-        # Bend bias stays modest until a learned hand-pose prior replaces this placeholder.
-        t += 0.3 * float(((self._bias / 0.35) ** 2).sum())
+        # Human finger coordination from recorded grasps; the bias itself is only bounded.
+        t += float(((np.clip(np.abs(self._bias) - 0.6, 0, None) / 0.1) ** 2).sum())
+        if self.prior is not None:
+            active = [spec.role[f] != 'relaxed' for f in range(1, 5)]
+            terms['prior'] = spec.prior_weight * self.prior.energy(frik_bends(pos, mats), active)
+        else:
+            t += 0.3 * float(((self._bias / 0.35) ** 2).sum())
         if spec.wrap:
             t += sum((max(0.0, c[i] - 1.0) / 0.1) ** 2 for i in range(4) if roles[i] == 'contact')
         else:

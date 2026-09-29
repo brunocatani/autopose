@@ -59,5 +59,10 @@
     -1.8,
     -0.4
   ],
-  "anchor_range": 3.0
+  "anchor_range": 3.0,
+  "prior": [
+    "mug",
+    "teapot",
+    "cup"
+  ]
 }

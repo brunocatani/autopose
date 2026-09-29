@@ -110,5 +110,9 @@
         "below": 17.6
       }
     }
+  ],
+  "prior": [
+    "mug",
+    "teapot"
   ]
 }

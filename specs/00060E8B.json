@@ -91,5 +91,9 @@
       ],
       "radius": 1.2
     }
+  ],
+  "prior": [
+    "knife",
+    "pen"
   ]
 }

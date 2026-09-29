@@ -92,18 +92,19 @@ SPEC_LIST = [
          touch=[{'finger': 'thumb', 'point': [7.0, -1.0, 0.4], 'radius': 2.0, 'side': {'axis': [0, 0, 1], 'above': 0.3}},
                 {'finger': 'index', 'point': [7.0, -1.0, 0], 'radius': 2.5, 'side': {'axis': [0, 0, 1], 'below': 0.1}},
                 {'finger': 'middle', 'point': [7.0, -1.0, 0], 'radius': 3.0, 'side': {'axis': [0, 0, 1], 'below': 0.1}}]),
-    dict(form_id='0015799C', name='Burnt Book', grip='carry_support',
-         intent='Carry grip: fingers under the book near its side edge, thumb over the front cover, book resting on the hand.',
-         fingers=ALL5, contact_segments={'thumb': 'distal', **ANY4}, palm='free',
-         axes=[axis([0, 0, 1], [0, -1, 0], 30), axis([1, 0, 0], [-1, 0, 0], 35)],
-         anchor=[11.5, 1.0, 0], anchor_hand=[8.0, -2.3, -0.4], anchor_range=3.0,
-         touch=[{'finger': 'thumb', 'point': [10.5, 1.0, 3.1], 'radius': 2.5, 'side': {'axis': [0, 0, 1], 'above': 2.4}},
-                {'finger': 'index', 'point': [10.0, 1.0, 0], 'radius': 3.0, 'side': {'axis': [0, 0, 1], 'below': 0.7}},
-                {'finger': 'middle', 'point': [10.0, 1.0, 0], 'radius': 3.5, 'side': {'axis': [0, 0, 1], 'below': 0.7}}]),
+    dict(form_id='0015799C', name='Burnt Book', grip='edge_web',
+         intent='Side edge seated deep in the thumb web, thumb on the front cover, fingers flat on the back cover.',
+         fingers=ALL5, contact_segments=ANY4, palm='free', prior_weight=0.3,
+         axes=[axis([0, 0, 1], EDGE_UP, 40), axis([1, 0, 0], [-1, 0, 0], 35)],
+         anchor=[12.0, 1.0, 1.5], anchor_hand=[6.6, -2.2, -3.0], anchor_range=3.0,
+         touch=[{'finger': 'thumb', 'point': [10.0, 1.0, 3.1], 'radius': 3.0, 'side': {'axis': [0, 0, 1], 'above': 2.4}},
+                {'finger': 'index', 'point': [9.0, 1.0, 0], 'radius': 3.5, 'side': {'axis': [0, 0, 1], 'below': 0.7}},
+                {'finger': 'middle', 'point': [9.0, 1.0, 0], 'radius': 4.0, 'side': {'axis': [0, 0, 1], 'below': 0.7}}]),
     dict(form_id='00023C32', name='Ceramic Bowl', grip='support',
          intent='Bowl resting on the palm, fingers up the outside wall, opening up and free.',
          fingers=ALL5, contact_segments={'thumb': 'any', **ANY4}, palm='contact',
          axes=[axis([0, 0, 1], [0, -1, 0], 20)], anchor=[0, 0, 0], anchor_hand=[6.0, -1.3, -0.2], anchor_range=2.5,
+         prior_weight=0.0,
          keep_free=[{'point': [0, 0, 5.0], 'radius': 4.8}]),
     dict(form_id='00140D99', name='Pen', grip='tripod',
          intent='Writing grip: thumb and index pads near the tip end, pen resting on the middle finger, tip forward.',
@@ -157,8 +158,94 @@ SPEC_LIST = [
 ]
 
 
+# Recorded-grasp categories (OakInk) whose finger coordination each grip should follow.
+PRIOR = {
+    '0011EA93': [
+        'bottle',
+        'cylinder_bottle'
+    ],
+    '000211CC': [
+        'mug',
+        'teapot',
+        'cup'
+    ],
+    '00020199': [
+        'teapot',
+        'mug'
+    ],
+    '0003D3A6': [
+        'knife',
+        'mug'
+    ],
+    '0003D3A5': [
+        'knife',
+        'mug'
+    ],
+    '00059ABA': [
+        'mug',
+        'teapot'
+    ],
+    '00059A80': [
+        'mug'
+    ],
+    '000488DD': [
+        'bowl'
+    ],
+    '00059A82': [
+        'bowl'
+    ],
+    '0022579F': [
+        'all'
+    ],
+    '0015799C': [
+        'all'
+    ],
+    '00023C32': [
+        'bowl'
+    ],
+    '00140D99': [
+        'pen'
+    ],
+    '00059AB5': [
+        'pen'
+    ],
+    '000C1897': [
+        'pen',
+        'lotion_pump'
+    ],
+    '0005821A': [
+        'pen',
+        'phone'
+    ],
+    '0002FBF7': [
+        'all'
+    ],
+    '0004D1F7': [
+        'knife'
+    ],
+    '0004D1F4': [
+        'knife'
+    ],
+    '0004D1F3': [
+        'knife'
+    ],
+    '00060E8B': [
+        'knife',
+        'pen'
+    ],
+    '00059A76': [
+        'all'
+    ],
+    '00059B14': [
+        'cylinder_bottle',
+        'bottle'
+    ]
+}
+
+
 def main():
     for spec in SPEC_LIST:
+        spec['prior'] = PRIOR[spec['form_id']]
         (SPECS / f"{spec['form_id']}.json").write_text(json.dumps(spec, indent=2), encoding='utf-8')
     print(f'{len(SPEC_LIST)} specs written')
 
