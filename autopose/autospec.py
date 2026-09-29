@@ -33,6 +33,7 @@ ANY4 = {'index': 'any', 'middle': 'any', 'ring': 'any', 'pinky': 'any'}
 BOTTLE = re.compile(r'bottle|beer|wine|whiskey|vodka|\brum\b|bourbon|scotch|nuka|sunset|sarsaparilla|soda|milk|moonshine|brandy|gin\b|water|cola|quantum|flask|jug\b|decanter')
 SIDE_HANDLE = re.compile(r'\bmug|\bcup\b|pitcher|coffee ?pot|teapot|tea ?pot|creamer|stein|tankard|kettle|jug\b|watering can|gravy')
 TOP_HANDLE = re.compile(r'bucket|basket|lunch ?box|briefcase|tool ?box|lantern|cooler|suitcase|pail|purse|handbag|carton|cage|tackle|sewing|first ?aid|ammo ?box|case\b')
+PAPER = re.compile(r'newspaper|bugle|magazine|comic|\bad\b|\bnote\b|journal|manual|document|\bfile\b|folder|blueprint|\bplans\b|receipt|photo|password|poster|flyer|pamphlet|letter|\bmap\b|textbook|special!|grasshopper|view from|guide|menu|report|schematic|\bchart\b|\bsheet\b')
 PAN = re.compile(r'\bpan\b|skillet|saucepan|sauce pan|frying|wok|ladle|spatula|griddle')
 
 
@@ -181,15 +182,36 @@ def support_spec(base, verts, center):
     return base
 
 
-def generate(spec_id, name, triangles, stage=0):
-    """stage 0: name and shape templates; 1: shape only; 2: palm support (last resort)."""
+def reading_spec(base, center, e1, e2, e3, l2):
+    """Held like a page being read: fingers flat behind the side edge, thumb on the front face."""
+    edge = center - e2 * (l2 / 2 - 1.0)
+    base.update(grip='reading', intent='Reading grip on the side edge: fingers behind the page, thumb in front, page extending across the palm side.',
+                fingers={'thumb': 'contact', 'index': 'contact', 'middle': 'contact', 'ring': 'contact', 'pinky': 'relaxed'},
+                relaxed_curl=0.35, contact_segments={'index': 'any', 'middle': 'any', 'ring': 'any'}, palm='free',
+                thumb_opposition=True,
+                axes=[axis(e3, [0, 1, 0], 30, True), axis(e1, [1, 0, 0], 35, True), axis(e2, [0, 0, 1], 30)],
+                anchor=pt(edge), anchor_hand=[8.5, -1.8, -1.8], anchor_range=2.5,
+                split={'axis': pt(e3), 'point': pt(edge), 'a': ['thumb'], 'b': ['index', 'middle']}, prior_weight=0.0)
+    return base
+
+
+def rim_pinch_spec(base, center, e1, e3, l1):
+    """Small flat item pinched at its rim between thumb and index pads, standing out past the fingertips."""
+    rim = center + e1 * (l1 / 2 - min(1.0, 0.15 * l1))
+    base.update(grip='rim_pinch', intent='Thumb and index pads squeeze the two faces at the rim; the item stands out past the fingertips.',
+                fingers=PINCH2, relaxed_curl=0.7, palm='clear', thumb_opposition=True,
+                axes=[axis(-e1, [0.5, -0.45, -0.74], 45), axis(e3, [0, 0.3, 0.95], 40, True)],
+                anchor=pt(rim), anchor_hand=PINCH, anchor_range=2.0,
+                split={'axis': pt(e3), 'point': pt(rim), 'a': ['thumb'], 'b': ['index']}, prior=['pen'], prior_weight=0.5)
+    return base
+
+
+def generate(spec_id, name, triangles):
     center, axes_, dims, verts = shape(triangles)
     l1, l2, l3 = (float(v) for v in dims)
     e1, e2, e3 = axes_
-    lname = name.lower() if stage == 0 else ''
-    base = {'form_id': spec_id, 'name': name, 'generated': True, 'stage': stage}
-    if stage >= 2:
-        return support_spec(base, verts, center)
+    lname = name.lower()
+    base = {'form_id': spec_id, 'name': name, 'generated': True}
 
     if SIDE_HANDLE.search(lname) and l1 < 20:
         spec = side_handle_spec(dict(base), verts, center)
@@ -204,6 +226,12 @@ def generate(spec_id, name, triangles, stage=0):
         if spec:
             return spec
 
+    flat = l3 < 0.25 * l2 or (l2 > 9 and l3 < 4)
+    # Paper by name; folded newspapers and binders stay reading grips up to a few units thick.
+    if l3 < 0.35 * l2 and l1 >= 7.0 and l3 < 6.0 and PAPER.search(lname) and "key" not in lname:
+        return reading_spec(base, center, e1, e2, e3, l2)
+    if l3 < 0.5 * l2 and (l1 < 3.0 or (l1 < 12.0 and l3 < 1.0)):
+        return rim_pinch_spec(base, center, e1, e3, l1)
     if l1 < 3.0:
         base.update(grip='pinch', intent='Thumb-index pinch.', fingers=PINCH2, relaxed_curl=0.7, palm='clear',
                     thumb_opposition=True, axes=[], anchor=pt(center), anchor_hand=PINCH, anchor_range=2.0, prior=['pen'])
