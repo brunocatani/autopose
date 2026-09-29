@@ -49,8 +49,22 @@ def quat_to_rotvec(q):
     return q[:3] / s * 2 * math.atan2(s, q[3])
 
 
+def mirror_hand_space(data):
+    """Left-hand copy of a right-hand spec: hand space mirrors across z (the rig is mirrored)."""
+    out = json.loads(json.dumps(data))
+    flip = lambda v: [v[0], v[1], -v[2]]
+    for axis in out.get('axes', []):
+        axis['hand'] = flip(axis['hand'])
+    out['anchor_hand'] = flip(out['anchor_hand'])
+    for pin in out.get('pins', []):
+        pin['hand_point'] = flip(pin['hand_point'])
+    return out
+
+
 class Spec:
-    def __init__(self, data):
+    def __init__(self, data, hand='right'):
+        self.hand = hand
+        data = mirror_hand_space(data) if hand == 'left' else data
         self.data = data
         self.form_id = data['form_id']
         self.name = data.get('name', '')
@@ -75,12 +89,14 @@ class Spec:
         self.pins = data.get('pins', [])
         # Recorded-grasp categories (OakInk) whose finger-bend statistics this grip should follow.
         self.prior_categories = data.get('prior', [])
+        # Thumb and fingers on opposite faces of a thin object (orientation-agnostic edge grips).
+        self.split = data.get('split')
         # Support grips (object resting on an open hand) are rare in grasp data; they turn it down.
         self.prior_weight = float(data.get('prior_weight', 1.0))
 
     @staticmethod
-    def load(path):
-        return Spec(json.loads(path.read_text(encoding='utf-8')))
+    def load(path, hand='right'):
+        return Spec(json.loads(path.read_text(encoding='utf-8')), hand)
 
 
 class GraspModel:
@@ -92,7 +108,7 @@ class GraspModel:
     def __init__(self, triangles, spec, skin=None):
         self.mesh = Mesh(triangles)
         self.spec = spec
-        self.skin = skin or HandSkin()
+        self.skin = skin or HandSkin(spec.hand)
         self.rig = self.skin.rig
         owner = self.skin.owner
         self.finger_verts = [np.nonzero((owner >= 0) & (owner // 3 == f))[0] for f in range(5)]
@@ -304,6 +320,19 @@ class GraspModel:
                 if 'below' in side:
                     t += (max(0.0, float(np.median(along)) - side['below']) / 0.2) ** 2
         terms['touch'] = t
+
+        if spec.split:
+            axis_v = unit(spec.split['axis'])
+            origin = np.array(spec.split['point'], float)
+            sides = []
+            for group in (spec.split['a'], spec.split['b']):
+                idx = np.concatenate([self.finger_verts[FINGERS.index(f)] for f in group])
+                touching = idx[sd[idx] < 0.05]
+                sides.append(float(np.median((verts[touching] - origin) @ axis_v)) if len(touching) else None)
+            if None in sides:
+                terms['touch'] += 4.0
+            else:
+                terms['touch'] += (max(0.0, sides[0] * sides[1] + 0.05) / 0.2) ** 2
 
         t = 0.0
         if spec.pins:

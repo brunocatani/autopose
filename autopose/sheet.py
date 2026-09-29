@@ -20,12 +20,12 @@ CROP = (330, 280, 1130, 980)
 TILE = 360
 
 
-def build(form_ids, views, name):
+def build(form_ids, views, name, hand='right'):
     rows = []
     for form_id in form_ids:
-        result = json.loads((RESULTS / f'{form_id}.json').read_text(encoding='utf-8'))
-        paths = dict(zip(VIEWS, push(form_id)))
-        caption = f"{form_id} {result['name']}  E={result['energy']:.2f}  curls={[round(c, 2) for c in result['curls']]}"
+        result = json.loads((RESULTS / f'{form_id}.{hand}.json').read_text(encoding='utf-8'))
+        paths = dict(zip(VIEWS, push(form_id, hand)))
+        caption = f"{form_id} {hand} {result['name']}  E={result['energy']:.2f}  curls={[round(c, 2) for c in result['curls']]}"
         rows.append((caption, [paths[v] for v in views]))
     width = TILE * len(views)
     sheet = Image.new('RGB', (width, len(rows) * (TILE + 22)), (30, 30, 30))
@@ -48,11 +48,12 @@ def main():
     parser.add_argument('--all', action='store_true')
     parser.add_argument('--views', nargs='+', default=['iso', 'side', 'palm'])
     parser.add_argument('--per-sheet', type=int, default=4)
+    parser.add_argument('--hand', default='right', choices=('right', 'left'))
     args = parser.parse_args()
-    ids = sorted(p.stem for p in RESULTS.glob('*.json')) if args.all else args.form_ids
+    ids = sorted({p.name.split('.')[0] for p in RESULTS.glob(f'*.{args.hand}.json')}) if args.all else args.form_ids
     stamp = time.strftime('%H%M%S')
     for i in range(0, len(ids), args.per_sheet):
-        print(build(ids[i:i + args.per_sheet], args.views, f'sheet_{stamp}_{i // args.per_sheet:02d}'))
+        print(build(ids[i:i + args.per_sheet], args.views, f'sheet_{stamp}_{args.hand}_{i // args.per_sheet:02d}', args.hand))
 
 
 if __name__ == '__main__':

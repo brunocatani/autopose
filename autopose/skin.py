@@ -11,7 +11,11 @@ from . import editor
 from .config import DATA
 from .rig import Rig, axis_angle_quat, quat_mul, quat_to_matrix
 
-SKIN_PATH = DATA / 'hand_skin_right.npz'
+def skin_path(hand):
+    return DATA / f'hand_skin_{hand}.npz'
+
+
+SKIN_PATH = skin_path('right')
 
 
 def bone_matrices(rig, joints):
@@ -45,9 +49,11 @@ def _candidates(rest_vertices, joint_pos):
     return np.array(cands)
 
 
-def fit(samples=40, seed=11):
-    """Sample the editor on the current (scratch) document and fit the skin. Never saves."""
-    rig = Rig()
+def fit(samples=40, seed=11, hand='right'):
+    """Sample the editor on the current (scratch) document and fit the skin. Never saves;
+    the caller must discard the scratch document (close the editor without saving)."""
+    rig = Rig(hand)
+    editor.edit('select_hand', {'hand': hand})
     rng = np.random.default_rng(seed)
     ref_joints = rig.joints_from_scalars([1.0] * 15)
     corner_ref = _capture(ref_joints)
@@ -87,15 +93,16 @@ def fit(samples=40, seed=11):
             c.pop(int(np.argmin(w)))
         weights[v, c] = np.clip(w, 0, None) / max(np.clip(w, 0, None).sum(), 1e-9)
     DATA.mkdir(parents=True, exist_ok=True)
-    np.savez(SKIN_PATH, rest=rest, weights=weights, ref_inv=ref_inv, corner_index=index,
+    np.savez(skin_path(hand), rest=rest, weights=weights, ref_inv=ref_inv, corner_index=index,
              rig_hash=rig.source_hash)
     return rest, weights, ref_inv, poses, targets
 
 
 class HandSkin:
-    def __init__(self, rig=None, path=SKIN_PATH):
-        data = np.load(path)
-        self.rig = rig or Rig()
+    def __init__(self, hand='right'):
+        data = np.load(skin_path(hand))
+        self.hand = hand
+        self.rig = Rig(hand)
         self.rest = data['rest']
         self.weights = data['weights']
         self.corner_index = data['corner_index']

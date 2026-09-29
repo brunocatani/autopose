@@ -88,7 +88,8 @@ class HandPrior:
 
 
 def frik_bends(pos, mats):
-    """Knuckle/middle/tip bend (degrees) of index..pinky from FRIK FK output, flexion positive."""
+    """Knuckle/middle/tip bend (degrees) of index..pinky from FRIK FK output, flexion positive.
+    Holds for both hands: the left rig is a mirror, which flips both the chain and the axis."""
     out = np.zeros(12)
     z = np.array([0.0, 0.0, 1.0])
     for i, f in enumerate(range(1, 5)):
