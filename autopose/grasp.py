@@ -105,8 +105,8 @@ class GraspModel:
 
     DIM = 14
 
-    def __init__(self, triangles, spec, skin=None):
-        self.mesh = Mesh(triangles)
+    def __init__(self, triangles, spec, skin=None, mesh=None):
+        self.mesh = mesh or Mesh(triangles)
         self.spec = spec
         self.skin = skin or HandSkin(spec.hand)
         self.rig = self.skin.rig
@@ -270,7 +270,7 @@ class GraspModel:
         wrist = np.zeros((5, 3))
         p0 = self.to_object(np.concatenate([pos, wrist]), q, position)
         p1 = self.to_object(np.concatenate([ends, pos[0::3]]), q, position)
-        terms['bone_crossing'] = 8.0 * float(self.work.segment_crossings(p0, p1).sum()) if len(self.work.a) else 0.0
+        terms['bone_crossing'] = 8.0 * float(self.work.segment_crossings(p0, p1).sum())
 
         if spec.palm == 'contact':
             terms['palm'] = ((palm_min - CONTACT_TARGET) / 0.15) ** 2

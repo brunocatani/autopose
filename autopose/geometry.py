@@ -3,6 +3,8 @@ import numpy as np
 
 from . import fastgeo
 
+SURFACE_EPS = 1e-3        # below this distance a point counts as on the surface (face normal used)
+
 
 class Mesh:
     def __init__(self, triangles):
@@ -75,8 +77,13 @@ class Mesh:
         sub.sheet = self.sheet[keep]
         sub.voxel, sub.grid_lo, sub.exterior = self.voxel, self.grid_lo, self.exterior
         sub.lo, sub.hi, sub.center, sub.radius = self.lo, self.hi, self.center, self.radius
+        sub.box_lo, sub.box_hi = np.asarray(lo, float), np.asarray(hi, float)
         sub.parent = self
         return sub
+
+    def _box_slack(self, p):
+        """Distance from each point to the cull box boundary; negative outside the box."""
+        return np.minimum(p - self.box_lo, self.box_hi - p).min(1)
 
     def _bounds(self):
         if not hasattr(self, '_centroid'):
@@ -104,31 +111,49 @@ class Mesh:
             w += 2 * np.arctan2(det, den).sum(1)
         return w / (4 * np.pi)
 
-    def signed_distance(self, p, anchors=None, margin=1.5):
-        """Signed distance (negative = penetrating), closest point, outward normal.
+    def signed_distance(self, p, anchors=None):
+        """Signed distance (negative = penetrating), closest point, outward direction.
 
         Game meshes are often open, single-sided sheets with arbitrary face
         winding, so penetration is decided two ways: a point is inside when the
         segment from its anchor (a point inside the hand, e.g. on the finger
         bone) to the point crosses the surface, or when it lies deep inside the
-        voxel solid. A culled mesh is exact only within its margin, so farther
-        points are re-queried on the full mesh.
+        voxel solid. Every triangle a cull dropped lies wholly outside its box,
+        so a culled answer is exact only when it is nearer than the box boundary;
+        other points (and every point outside the box) are re-queried on the
+        full mesh. Relaxed fingers that open past the cull box depend on this.
         """
         full = getattr(self, 'parent', self)
         d, q, i = self.closest(p)
         n = self.normal[i] if len(self.a) else np.zeros_like(p)
         if full is not self:
-            redo = d > margin
+            redo = d > self._box_slack(p)
             if redo.any():
                 d2, q2, i2 = full.closest(p[redo])
                 d[redo], q[redo], n[redo] = d2, q2, full.normal[i2]
         inside = (d > 2.5 * self.voxel) & ~self._exterior_at(p)
-        if anchors is not None and len(self.a):
+        if anchors is not None:
             inside |= self.segment_crossings(anchors, p) > 0
+        # Outward direction of the distance field: from the surface point toward p, flipped for
+        # penetrating points. Unlike a face normal it has no tie at shared edges and corners;
+        # the face normal remains for points on the surface itself.
+        direction = (p - q) / np.maximum(d, 1e-12)[:, None]
+        direction = np.where(inside[:, None], -direction, direction)
+        n = np.where((d > SURFACE_EPS)[:, None], direction, n)
         return np.where(inside, -d, d), q, n
 
     def segment_crossings(self, p0, p1):
-        """Number of triangle crossings of each segment p0->p1 (M, 3)."""
+        """Number of triangle crossings of each segment p0->p1 (M, 3). On a culled mesh a
+        segment leaving the (convex) cull box is counted on the full mesh."""
+        out = self._crossings(p0, p1)
+        full = getattr(self, 'parent', self)
+        if full is not self:
+            leaves = (self._box_slack(p0) < 0) | (self._box_slack(p1) < 0)
+            if leaves.any():
+                out[leaves] = full._crossings(p0[leaves], p1[leaves])
+        return out
+
+    def _crossings(self, p0, p1):
         if len(self.a) == 0:
             return np.zeros(len(p0), int)
         if not hasattr(self, '_tlo'):
