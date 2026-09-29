@@ -79,9 +79,10 @@ class Spec:
 
 
 class GraspModel:
-    """Evaluates a parameter vector: [object rotvec(3), anchor position(3), thumb base rotvec(3)]."""
+    """Evaluates a parameter vector: [object rotvec(3), anchor position(3), thumb base rotvec(3),
+    bend bias per finger thumb..pinky (5)]. Older 9-value vectors mean zero bias."""
 
-    DIM = 9
+    DIM = 14
 
     def __init__(self, triangles, spec, skin=None):
         self.mesh = Mesh(triangles)
@@ -105,6 +106,7 @@ class GraspModel:
         self._local = np.ascontiguousarray(self.skin.local)
         self._anchor_local = np.ascontiguousarray(self.skin.anchor_local)
         self._owner = np.ascontiguousarray(self.skin.owner.astype(np.int64))
+        self._bias = np.zeros(5)
 
     # ------------------------------------------------------------------ setup
     def _initial_rotation(self):
@@ -127,11 +129,13 @@ class GraspModel:
         q = quat_mul(axis_angle_quat(x[0:3]), self.base_rotation)
         position = self.spec.anchor_hand + x[3:6]
         thumb_base = axis_angle_quat(x[6:9])
+        self._bias = np.asarray(x[9:14], float) if len(x) >= 14 else np.zeros(5)
         return q, position, thumb_base
 
     # ------------------------------------------------------------- hand pose
     def joints(self, curls, thumb_base):
-        return fastrig.curl_joints(self._closed, self._open, np.asarray(curls, float), np.asarray(thumb_base, float))
+        return fastrig.curl_joints(self._closed, self._open, np.asarray(curls, float), np.asarray(thumb_base, float),
+                                   self._bias)
 
     def posed(self, curls, thumb_base, q, position):
         """Skin vertices and their in-hand anchors, in object space."""
@@ -331,6 +335,8 @@ class GraspModel:
             if roles[i] == 'contact' and roles[i + 1] == 'contact':
                 t += ((c[i] - c[i + 1]) / 0.25) ** 2
         t += max(0.0, np.linalg.norm(x[6:9]) - 0.7) ** 2 * 10
+        # Bend bias stays modest until a learned hand-pose prior replaces this placeholder.
+        t += 0.3 * float(((self._bias / 0.35) ** 2).sum())
         if spec.wrap:
             t += sum((max(0.0, c[i] - 1.0) / 0.1) ** 2 for i in range(4) if roles[i] == 'contact')
         else:
@@ -353,6 +359,7 @@ class GraspModel:
             'rotation': q.tolist(),
             'position': position.tolist(),
             'joints': joints.tolist(),
+            'bias': self._bias.round(3).tolist(),
         }
 
 

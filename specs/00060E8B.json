@@ -2,7 +2,7 @@
   "form_id": "00060E8B",
   "name": "Silver Fork",
   "grip": "tripod",
-  "intent": "Eating grip: handle on the middle finger, index on top, thumb on the side, tines forward.",
+  "intent": "Eating grip: index pad on top of the handle, handle resting on the middle finger, thumb on the side, handle end in the thumb web, tines forward and down.",
   "fingers": {
     "thumb": "contact",
     "index": "contact",
@@ -41,6 +41,42 @@
     -3.8
   ],
   "anchor_range": 2.5,
+  "touch": [
+    {
+      "finger": "index",
+      "point": [
+        0,
+        3.0,
+        0.6
+      ],
+      "radius": 1.8,
+      "side": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "above": 0.45
+      }
+    },
+    {
+      "finger": "middle",
+      "point": [
+        0,
+        2.0,
+        0.3
+      ],
+      "radius": 2.2,
+      "side": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "below": 0.35
+      }
+    }
+  ],
   "pins": [
     {
       "object_point": [

@@ -1,8 +1,8 @@
 {
   "form_id": "0015799C",
   "name": "Burnt Book",
-  "grip": "edge_pinch",
-  "intent": "Hold the book by its side edge, thumb on the front cover, fingers on the back cover.",
+  "grip": "carry_support",
+  "intent": "Carry grip: fingers under the book near its side edge, thumb over the front cover, book resting on the hand.",
   "fingers": {
     "thumb": "contact",
     "index": "contact",
@@ -11,6 +11,7 @@
     "pinky": "contact"
   },
   "contact_segments": {
+    "thumb": "distal",
     "index": "any",
     "middle": "any",
     "ring": "any",
@@ -26,10 +27,10 @@
       ],
       "hand": [
         0,
-        -0.3,
-        -0.95
+        -1,
+        0
       ],
-      "tolerance_deg": 45,
+      "tolerance_deg": 30,
       "symmetric": false
     },
     {
@@ -48,14 +49,14 @@
     }
   ],
   "anchor": [
-    12.0,
+    11.5,
     1.0,
-    1.5
+    0
   ],
   "anchor_hand": [
-    8.5,
-    -3.2,
-    -2.5
+    8.0,
+    -2.3,
+    -0.4
   ],
   "anchor_range": 3.0,
   "touch": [
@@ -79,7 +80,7 @@
     {
       "finger": "index",
       "point": [
-        10.5,
+        10.0,
         1.0,
         0
       ],
@@ -96,7 +97,7 @@
     {
       "finger": "middle",
       "point": [
-        10.5,
+        10.0,
         1.0,
         0
       ],

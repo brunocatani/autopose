@@ -26,7 +26,7 @@ GRAB_PROXY = assets.GRAB_PROXY
 VIEWS = ('palm', 'back', 'side', 'opposite_side', 'iso', 'iso_reverse')
 
 
-SIGMA = np.array([0.35, 0.35, 0.35, 0.8, 0.8, 0.8, 0.3, 0.3, 0.3])
+SIGMA = np.array([0.35, 0.35, 0.35, 0.8, 0.8, 0.8, 0.3, 0.3, 0.3, 0.2, 0.2, 0.2, 0.2, 0.2])
 _MODELS = {}
 
 
@@ -42,7 +42,7 @@ def _restart(form_id, seed, iterations):
     """One CMA-ES run from a random start near the spec's placement (pool worker)."""
     model, _ = _model(form_id)
     rng = np.random.default_rng(seed)
-    x0 = np.concatenate([rng.normal(0, 0.25, 3), rng.normal(0, 0.6, 3), rng.normal(0, 0.15, 3)])
+    x0 = np.concatenate([rng.normal(0, 0.25, 3), rng.normal(0, 0.6, 3), rng.normal(0, 0.15, 3), rng.normal(0, 0.1, 5)])
     x, fx = cmaes.minimize(model.evaluate, x0, SIGMA, iterations=iterations, rng=rng)
     return form_id, seed, x, fx
 

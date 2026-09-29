@@ -40,11 +40,15 @@ def slerp_joints(closed, opened, values):
 
 
 @njit(cache=True)
-def curl_joints(closed, opened, curls, thumb_base):
+def curl_joints(closed, opened, curls, thumb_base, bias):
+    """Per-finger curl plus a bend bias: proximal = curl - bias, distal = curl + bias
+    (bias > 0 bends at the knuckle and keeps the tip straighter)."""
     values = np.empty(15)
     for f in range(5):
+        top = 2.0 if f == 0 else 1.6
         for k in range(3):
-            values[f * 3 + k] = curls[f]
+            v = curls[f] + bias[f] * (k - 1)
+            values[f * 3 + k] = min(max(v, 0.0), top)
     j = slerp_joints(closed, opened, values)
     q = _qmul(j[0, 0], j[0, 1], j[0, 2], j[0, 3], thumb_base[0], thumb_base[1], thumb_base[2], thumb_base[3])
     j[0, 0], j[0, 1], j[0, 2], j[0, 3] = q
