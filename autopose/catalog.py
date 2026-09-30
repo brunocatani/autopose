@@ -6,9 +6,12 @@ share a model share one search (the mesh is identical); each form still gets
 its own draft.
 """
 import json
+import re
 from collections import OrderedDict
 
-from .config import CATALOG_PATH, OFFSET_MAKER
+from .config import CATALOG_PATH, DATA, OFFSET_MAKER
+
+LOCKS_PATH = CATALOG_PATH.parent / 'locked-poses.md'
 
 
 def targets():
@@ -34,3 +37,27 @@ def protected():
         for hand in entry['hands']:
             out.add((entry['form_id'], hand))
     return out
+
+
+def locked():
+    """(spec id, hand) pairs of every row in locked-poses.md: the owner's poses and the objects
+    sharing an approved fix. A row whose third column is 'right' or 'left' locks that hand only;
+    any other row locks both. Ids are mapped to their mesh's representative spec."""
+    spec_map = json.loads((DATA / 'spec_map.json').read_text(encoding='utf-8'))
+    out = set()
+    for form_id, third in re.findall(r'^\| ([0-9A-F]{8}) \|[^|]*\|([^|]*)\|', LOCKS_PATH.read_text(encoding='utf-8'), re.M):
+        hands = [third.strip()] if third.strip() in ('right', 'left') else ['right', 'left']
+        out |= {(spec_map.get(form_id, form_id), hand) for hand in hands}
+    return out
+
+
+def unlocked(spec_ids, hands, unlock=False, log=print):
+    """(spec_ids, hands) pairs to search, without locked ones unless unlock."""
+    pairs = [(s, h) for s in spec_ids for h in hands]
+    if unlock:
+        return pairs
+    lock = locked()
+    skipped = [f'{s}.{h}' for s, h in pairs if (s, h) in lock]
+    if skipped:
+        log(f'skipping {len(skipped)} locked poses (locked-poses.md): {" ".join(skipped[:10])}{" ..." if len(skipped) > 10 else ""}')
+    return [p for p in pairs if p not in lock]

@@ -12,7 +12,7 @@ import sys
 
 import numpy as np
 
-from autopose import assets, autospec
+from autopose import assets, autospec, catalog
 
 SPECS = autospec.SPECS
 D = autospec.D
@@ -468,12 +468,15 @@ READING = ['0008E739', '0022579F', '0001F92F', '0001CAD1']
 SIDE_HANDLE = []
 
 
-def main(only=None):
+def main(only=None, unlock=False):
+    locked = set() if unlock else {spec_id for spec_id, _ in catalog.locked()}   # a spec serves both hands
     written = []
     for family, ids in ASSIGN.items():
         for spec_id in ids:
             if only and spec_id not in only:
                 continue
+            if spec_id in locked:
+                continue                                 # locked-poses.md: keep the approved spec
             triangles, name = assets.load(spec_id)
             spec = FAMILIES[family](triangles)
             if spec is None:
@@ -483,6 +486,8 @@ def main(only=None):
             (SPECS / f'{spec_id}.json').write_text(json.dumps(spec, indent=2), encoding='utf-8')
             written.append(spec_id)
     for spec_id in READING:
+        if spec_id in locked:
+            continue
         triangles, name = assets.load(spec_id)
         spec = {'form_id': spec_id, 'name': name, 'authored': 'manual family reading_loose',
                 **reading_loose(triangles)}
@@ -502,4 +507,5 @@ def main(only=None):
 
 
 if __name__ == '__main__':
-    main(set(sys.argv[1:]) or None)
+    args = [a for a in sys.argv[1:] if a != '--unlock']
+    main(set(args) or None, '--unlock' in sys.argv[1:])

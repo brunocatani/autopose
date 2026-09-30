@@ -14,7 +14,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 import torch
 
-from .. import assets, run
+from .. import assets, catalog, run
 from ..geometry import Mesh
 from ..grasp import GraspModel
 from .model import MultiGraspModel
@@ -135,10 +135,11 @@ def _existing_energy(spec_id, hand):
 
 
 def search(spec_ids, hands=run.HANDS, restarts=12, iterations=150, seed=0, force=False, workers=8, wave=WAVE,
-           keep_better=False, log=print):
+           keep_better=False, log=print, unlock=False):
     """keep_better: search even where a result exists, but replace it only with a lower energy
     (another seed's restarts for poses stuck in a poor local minimum)."""
-    pairs = [(s, h) for s in spec_ids for h in hands if force or keep_better or not run.result_path(s, h).exists()]
+    pairs = [(s, h) for s, h in catalog.unlocked(spec_ids, hands, unlock, log)
+             if force or keep_better or not run.result_path(s, h).exists()]
     # Similar mesh sizes per wave keep the kernel's per-block work even; one hand per wave.
     size = {s: len(np.load(assets.object_path(s))['triangles']) for s, _ in pairs}
     pairs.sort(key=lambda p: (p[1], size[p[0]]))
@@ -181,13 +182,15 @@ def main():
     parser.add_argument('--wave', type=int, default=WAVE)
     parser.add_argument('--workers', type=int, default=8)
     parser.add_argument('--force', action='store_true')
+    parser.add_argument('--unlock', action='store_true', help='also search specs listed in locked-poses.md')
     parser.add_argument('--keep-better', action='store_true', help='replace a result only with a lower energy')
     args = parser.parse_args()
     ids = args.ids
     if args.all:
         ids = sorted({p.stem for p in run.SPECS.glob('*.json')} | {p.stem for p in run.AUTO_SPECS.glob('*.json')})
+    log = lambda m: print(m, flush=True)
     search(ids, args.hands, args.restarts, args.iterations, args.seed, args.force, args.workers, args.wave,
-           args.keep_better, lambda m: print(m, flush=True))
+           args.keep_better, log, args.unlock)
 
 
 if __name__ == '__main__':

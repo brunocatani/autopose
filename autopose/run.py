@@ -94,9 +94,10 @@ def _save(spec_id, hand, x):
     return result
 
 
-def search(spec_ids, hands=HANDS, restarts=12, iterations=150, seed=0, workers=None, force=False, log=print):
+def search(spec_ids, hands=HANDS, restarts=12, iterations=150, seed=0, workers=None, force=False, log=print,
+           unlock=False):
     workers = workers or max(1, (os.cpu_count() or 2) - 2)
-    pairs = [(s, h) for s in spec_ids for h in hands if force or not result_path(s, h).exists()]
+    pairs = [(s, h) for s, h in catalog.unlocked(spec_ids, hands, unlock, log) if force or not result_path(s, h).exists()]
     # Object-major job order keeps consecutive jobs on the same mesh, so worker caches hit.
     jobs = [(s, h, seed * 1000 + r) for s, h in pairs for r in range(restarts)]
     if not jobs:
@@ -178,6 +179,7 @@ def main():
     parser.add_argument('--seed', type=int, default=0)
     parser.add_argument('--workers', type=int, default=None)
     parser.add_argument('--force', action='store_true')
+    parser.add_argument('--unlock', action='store_true', help='also search specs listed in locked-poses.md')
     parser.add_argument('--approve', action='store_true')
     args = parser.parse_args()
     log = lambda m: print(m, flush=True)
@@ -185,7 +187,7 @@ def main():
         ids = args.ids
         if args.all:
             ids = sorted({p.stem for p in SPECS.glob('*.json')} | {p.stem for p in AUTO_SPECS.glob('*.json')})
-        search(ids, args.hands, args.restarts, args.iterations, args.seed, args.workers, args.force, log)
+        search(ids, args.hands, args.restarts, args.iterations, args.seed, args.workers, args.force, log, args.unlock)
     elif args.command == 'push':
         for form_id in args.ids:
             for hand in args.hands:
