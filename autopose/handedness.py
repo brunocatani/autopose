@@ -4,14 +4,12 @@ Owner rule (2026-09-29): the left pose must not be the right pose's spot with th
 hand mirrored; it holds the object at another place, preferably the opposite one.
 
 A left hand is the right pose seen in a mirror. A rigid object cannot be mirrored,
-so the mirror goes through the object's own best symmetry plane (the principal plane
-through the mesh centre that maps the surface onto itself best). The mirrored pose
-is then turned 180 degrees about an object axis through the centre:
+so the mirror is one of the object's own symmetry planes, and only a plane that
+contains the object's up axis, so up stays up and both thumbs point the same way:
 
-- bodies, necks and shafts turn about their grip axis (the palm goes to the far
-  side); long shafts also move one hand width along the shaft;
-- flat and small items, rims and supports turn about their thin (or up) axis (the
-  grip goes to the opposite edge or side);
+- bodies, necks and shafts keep their grip axis (the palm goes to the far side);
+- flat and small items, rims and supports keep their thin (or up) axis (the grip
+  goes to the opposite edge or side);
 - single functional features (one handle, a utensil's eating grip) keep the plain
   hand mirror: there is no second handle, and a flipped spoon or pen would point the
   wrong way. So does any object whose turned grip point is not on the same kind of
@@ -58,20 +56,24 @@ def _mesh(triangles):
     return Mesh(triangles[area > 1e-9])                  # zero-area triangles break the closest-point query
 
 
-def _mirror(triangles, mesh, center, principal, anchor):
-    """Reflection across the principal plane (through the centre) the surface is most symmetric
-    about. Planes within noise of the best (a box has three) prefer the one that keeps the grip
-    point in place, so only the turn moves the grip."""
+def _reflection(triangles, mesh, center, principal, axis, toward):
+    """Reflection across a plane through the centre that contains the object's up (grip, thin or up)
+    axis, so up stays up and both thumbs point the same way. Among the planes the surface is
+    symmetric about (principal directions and the grip side itself), prefer the one that sends
+    the grip side furthest across: the opposite place."""
     points = _surface(triangles, SYMMETRY_SAMPLES) - center
-    options = []
-    for n in principal:
+    candidates = []
+    for n in list(principal) + [toward]:
+        n = np.asarray(n, float) - axis * float(np.dot(n, axis))
+        if np.linalg.norm(n) < 0.3:
+            continue
+        n /= np.linalg.norm(n)
         reflect = np.eye(3) - 2.0 * np.outer(n, n)
         error = float(mesh.closest(center + points @ reflect.T)[0].mean())   # mirrored surface off the mesh
-        moved = float(np.linalg.norm(reflect @ (anchor - center) - (anchor - center)))
-        options.append((error, moved, reflect))
-    best = min(o[0] for o in options)
-    tied = [o for o in options if o[0] <= best + max(0.05, 0.2 * best)]
-    return min(tied, key=lambda o: o[1])[2]
+        candidates.append((error, -abs(float(np.dot(n, toward))), reflect))
+    best = min(c[0] for c in candidates)
+    tied = [c for c in candidates if c[0] <= best + max(0.05, 0.2 * best)]
+    return min(tied, key=lambda c: c[1])[2]
 
 
 def left_spec(data, triangles, right_result):
@@ -92,10 +94,19 @@ def left_spec(data, triangles, right_result):
     else:
         axis = np.array([0.0, 0.0, 1.0])
     axis /= np.linalg.norm(axis)
-    turn = 2.0 * np.outer(axis, axis) - np.eye(3)          # 180 degrees about axis
     mesh = _mesh(triangles)
     anchor = np.asarray(data['anchor'], float)
-    linear = turn @ _mirror(triangles, mesh, center, principal, anchor)   # a mirror, then the turn
+    # Which way the grip sits across the axis: the grip point's offset, or for a grip centred on
+    # the axis (a wrap) the side the right palm faces from.
+    right = quat_to_matrix(np.asarray(right_result['rotation'], float)).T   # hand -> object directions
+    offset = anchor - center
+    offset -= axis * float(np.dot(offset, axis))
+    toward = offset if np.linalg.norm(offset) > 0.5 else right @ np.asarray(PALM_HAND)
+    toward = toward - axis * float(np.dot(toward, axis))
+    if np.linalg.norm(toward) < 1e-6:
+        return data                                        # nothing distinguishes a side: plain mirror
+    toward /= np.linalg.norm(toward)
+    linear = _reflection(triangles, mesh, center, principal, axis, toward)
     turned = center + linear @ (anchor - center)
     depth = mesh.closest(np.array([anchor, turned]))[0]
     if abs(float(depth[1] - depth[0])) > OPPOSITE_TOLERANCE:
@@ -136,10 +147,9 @@ def left_spec(data, triangles, right_result):
             toward_center = np.sign(np.dot(center - anchor, along)) or 1.0
             out['anchor'] = (anchor + along * toward_center * HAND_WIDTH).tolist()
 
-    right = quat_to_matrix(np.asarray(right_result['rotation'], float)).T   # hand -> object directions
     out['axes'] = out.get('axes', []) + [
         {'object': vector(right @ np.asarray(direction)), 'hand': direction,
          'tolerance_deg': PALM_TOLERANCE_DEG, 'symmetric': False, 'role': 'left_side'}
         for direction in (PALM_HAND, FINGERS_HAND)]
-    out['left_placement'] = f'mirrored through the best symmetry plane, turned 180 deg about {np.round(axis, 3).tolist()}'
+    out['left_placement'] = f'reflected across a symmetry plane containing {np.round(axis, 3).tolist()}'
     return out
