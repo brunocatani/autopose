@@ -1,11 +1,13 @@
 """Export approved catalog poses from Offset Maker and install them as ROCK saved grab offsets.
 
     python -m autopose.export stage      # Offset Maker export_both per form -> offset_maker/exports
+    python -m autopose.export stage --changed   # re-export only forms the latest push-catalog changed
     python -m autopose.export install    # copy staged files into ROCK's SavedGrabOffsets folder
 
 A form is staged only when both hands are offline_reviewed or are owner-protected
-drafts, so empty or unfinished documents never reach the game. Install never
-replaces a file already in ROCK's folder (owner-accepted or other mods' offsets).
+drafts, so empty or unfinished documents never reach the game. Install replaces
+only files it installed itself (data/installed.json); any other file already in
+ROCK's folder (owner-accepted or other mods' offsets) is never touched.
 Resumable: staging skips forms whose export already exists unless --force.
 """
 import argparse
@@ -20,6 +22,7 @@ from . import catalog, editor
 from .config import DATA, OFFSET_MAKER
 
 STAGING = OFFSET_MAKER / 'exports'
+MANIFEST = DATA / 'installed.json'
 READY_STATES = ('offline_reviewed',)
 
 
@@ -49,9 +52,10 @@ def _hand_ready(form_id, hand, protected):
     return True
 
 
-def stage(force=False, log=print):
+def stage(force=False, log=print, only=None):
     protected = catalog.protected()
-    forms = [(i['form_id'], i.get('plugin', 'Fallout4.esm')) for items in catalog.targets().values() for i in items]
+    forms = [(i['form_id'], i.get('plugin', 'Fallout4.esm')) for items in catalog.targets().values() for i in items
+             if only is None or i['form_id'] in only]
     skipped, staged, started = {}, 0, time.time()
     for n, (form_id, plugin) in enumerate(forms, 1):
         target = STAGING / f'{plugin}_{form_id}.json'
@@ -81,27 +85,36 @@ def install(log=print):
     target.mkdir(parents=True, exist_ok=True)
     wanted = {f'{i.get("plugin", "Fallout4.esm")}_{i["form_id"]}.json'
               for items in catalog.targets().values() for i in items}
+    ours = set(json.loads(MANIFEST.read_text(encoding='utf-8'))) if MANIFEST.exists() else set()
     copied, kept = 0, 0
     for source in sorted(STAGING.glob('*.json')):
         if source.name not in wanted:
             continue
         destination = target / source.name
-        if destination.exists():
+        if destination.exists() and source.name not in ours:
             kept += 1
             continue
         json.loads(source.read_text(encoding='utf-8'))                      # never install a malformed file
         shutil.copy2(source, destination)
+        ours.add(source.name)
         copied += 1
-    log(f'installed {copied} into {target}; kept {kept} existing files untouched')
+    MANIFEST.write_text(json.dumps(sorted(ours), indent=0), encoding='utf-8')
+    log(f'installed {copied} into {target}; kept {kept} files autopose did not install')
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('command', choices=('stage', 'install'))
     parser.add_argument('--force', action='store_true')
+    parser.add_argument('--changed', action='store_true', help='re-export the forms the latest push-catalog changed')
     args = parser.parse_args()
     log = lambda m: print(m, flush=True)
-    stage(args.force, log) if args.command == 'stage' else install(log)
+    if args.command == 'install':
+        install(log)
+    elif args.changed:
+        stage(True, log, set(json.loads((DATA / 'pushed_last.json').read_text(encoding='utf-8'))))
+    else:
+        stage(args.force, log)
 
 
 if __name__ == '__main__':

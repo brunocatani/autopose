@@ -32,6 +32,7 @@ HANDS = ('right', 'left')
 SIGMA = np.array([0.35, 0.35, 0.35, 0.8, 0.8, 0.8, 0.3, 0.3, 0.3, 0.2, 0.2, 0.2, 0.2, 0.2])
 PROXY_OFFSET = np.array([0.5, -1.0, 0.0])
 _MODELS = OrderedDict()
+AUTOPOSE_APPROVAL = 'autopose pose, blanket-approved'
 
 
 def spec_path(spec_id):
@@ -131,7 +132,8 @@ def editor_placement(result):
 
 def push(form_id, hand='right', spec_id=None, approve=False, render=True, note=None):
     """Write a result into a form's project for one hand. Approval needs the six fresh
-    review renders, so approve implies render. Never touches reviewed or protected poses."""
+    review renders, so approve implies render. Never touches protected poses or reviewed
+    ones, except autopose's own blanket-approved poses, which a newer search replaces."""
     spec_id = spec_id or form_id
     result = json.loads(result_path(spec_id, hand).read_text(encoding='utf-8'))
     if (form_id, hand) in catalog.protected():
@@ -140,7 +142,8 @@ def push(form_id, hand='right', spec_id=None, approve=False, render=True, note=N
         raise editor.EditorError('Current document has unsaved edits; refusing to switch items')
     editor.call('open_item', {'id': form_id})
     editor.edit('select_hand', {'hand': hand})
-    if editor.call('status')['review'] == 'offline_reviewed':
+    status = editor.call('status')
+    if status['review'] == 'offline_reviewed' and not status.get('reviewNote', '').startswith(AUTOPOSE_APPROVAL):
         editor.call('save')
         raise editor.EditorError(f'{form_id} {hand} is already reviewed; autopose never overwrites it')
     translate, rotation = editor_placement(result)
@@ -149,7 +152,7 @@ def push(form_id, hand='right', spec_id=None, approve=False, render=True, note=N
     renders = [editor.call('render', {'view': v, 'zoom': 1.4})['path'] for v in VIEWS] if (render or approve) else []
     intent = result['spec'].get('intent', '')
     if approve:
-        text = note or (f"autopose pose, blanket-approved by the owner on 2026-09-29 without per-item review "
+        text = note or (f"{AUTOPOSE_APPROVAL} by the owner on 2026-09-29 without per-item review "
                         f"(energy {result['energy']:.2f}). {intent}")
         editor.edit('set_review_state', {'state': 'offline_reviewed', 'note': text})
     else:
