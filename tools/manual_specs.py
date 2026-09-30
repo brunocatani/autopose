@@ -311,6 +311,22 @@ def stalk(tri):
                 anchor_hand=power(min(r, 2.5)), anchor_range=2.0, prior=['knife'] if r < 1.5 else ['cylinder_bottle'])
 
 
+def side_wrap(tri):
+    """Upright round body too wide to close a fist on (owner thermos photo): palm flat on the side
+    wall at mid-height, fingers spread around the body, thumb along the wall."""
+    v = surface(tri)
+    z = v[:, 2]
+    mid = v[np.abs(z - (z.min() + z.max()) / 2) < max(0.5, np.ptp(z) / 20)]
+    centre = mid.mean(0)
+    radial = mid - centre
+    radial[:, 2] = 0.0
+    wall = mid[np.argmax(radial[:, 0])]                  # the +X wall; the left hand takes the far one
+    return dict(grip='side_wrap', intent='Palm on the side wall, fingers spread around the body, thumb along the wall.',
+                fingers=ALL5, palm='contact', thumb_opposition=False,
+                axes=[axis([0, 0, 1], D, 25, True)], anchor=pt(wall), anchor_hand=[5.4, -1.5, -0.3], anchor_range=2.0,
+                prior=['cylinder_bottle', 'mug'])
+
+
 FAMILIES = {
     'neck_vase': lambda v: neck(v, 0.35, 0.92),
     'neck_bottle': lambda v: neck(v, 0.55, 0.92, prior=['bottle', 'cylinder_bottle']),
@@ -330,6 +346,7 @@ FAMILIES = {
     'fingertip': fingertip,
     'utensil': utensil,
     'stalk': stalk,
+    'side_wrap': side_wrap,
     'knife': knife,
     'brim': brim,
     'tape_claw': tape_claw,
@@ -372,6 +389,8 @@ ASSIGN = {
     'tape_claw': ['0004D1F2'],
     # Plants and bundles by the stems (owner, razorgrain).
     'stalk': ['000E0043', '000F742E', '001C4013', '001C400D', '000E34E9', '001C4011'],
+    # Owner thermos photo: round bodies too wide for a fist, palm on the side wall (trial item first).
+    'side_wrap': ['00020191'],
     'brim': ['00248FDE', '000E3710', '001E5F6C', '000E517D', '000316D4', '00144F04', '000F6D89', '000F6D86', '000F6D85',
              '001FA250', '000A28D8', '000FC104', '001F9790', '000E5086', '000A36C0', '000B3F4D', '000A740E', '0014E58E',
              '00118865', '000FC396', '000E2E2E', '000DF457', '0012571C'],
