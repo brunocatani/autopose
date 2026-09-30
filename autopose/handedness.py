@@ -28,7 +28,8 @@ from .geometry import Mesh
 from .rig import quat_to_matrix
 
 GRIP_AXIS = {'power_wrap', 'shaft_power', 'bottle_neck', 'neck_wrap', 'side_wrap'}
-THIN_AXIS = {'reading', 'edge_pinch', 'edge_grip', 'rim_pinch', 'pinch', 'box_pinch', 'box_end', 'tape_claw'}
+THIN_AXIS = {'reading', 'edge_pinch', 'edge_grip', 'rim_pinch', 'pinch', 'box_pinch', 'box_end', 'tape_claw',
+             'owner_box_corner'}
 UP_AXIS = {'support', 'fingertip', 'rim_hook', 'lug_hook', 'brim_pinch'}
 MIRROR_ONLY = {'top_handle_hook', 'handle_power', 'handle_hook', 'handle_bar', 'top_handle', 'hook', 'utensil', 'tripod'}
 LONG_SHAFT = 30.0            # game units; shorter shafts only change side

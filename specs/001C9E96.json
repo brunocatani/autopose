@@ -1,0 +1,86 @@
+{
+  "form_id": "001C9E96",
+  "name": "Abraxo Cleaner Industrial Grade",
+  "grip": "owner_box_corner",
+  "template": "00184DA5",
+  "intent": "Owner's magazine grip adapted to a box: a corner in the hand, thumb on the front, fingers on the back.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "contact",
+    "pinky": "contact"
+  },
+  "contact_segments": {
+    "index": "any",
+    "middle": "any",
+    "ring": "any",
+    "pinky": "any"
+  },
+  "palm": "free",
+  "thumb_opposition": true,
+  "prior": [
+    "bowl"
+  ],
+  "prior_weight": 0.3,
+  "anchor": [
+    0.0139,
+    8.222,
+    0.0979
+  ],
+  "anchor_hand": [
+    2.637101385080614,
+    -0.4801954213614028,
+    1.8286214863839492
+  ],
+  "anchor_range": 3.5,
+  "axes": [
+    {
+      "object": [
+        -0.0016,
+        -0.0041,
+        1.0
+      ],
+      "hand": [
+        0.7097265429188324,
+        -0.05782874532346337,
+        -0.702099654397788
+      ],
+      "tolerance_deg": 60,
+      "symmetric": false
+    },
+    {
+      "object": [
+        1.0,
+        0.0007,
+        0.0016
+      ],
+      "hand": [
+        -0.6728972185034673,
+        -0.3506987187446386,
+        -0.6513214267812658
+      ],
+      "tolerance_deg": 30,
+      "symmetric": false
+    }
+  ],
+  "split": {
+    "axis": [
+      1.0,
+      0.0007,
+      0.0016
+    ],
+    "point": [
+      0.0139,
+      8.222,
+      0.0979
+    ],
+    "a": [
+      "thumb"
+    ],
+    "b": [
+      "index",
+      "middle"
+    ]
+  }
+}

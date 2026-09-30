@@ -1,0 +1,86 @@
+{
+  "form_id": "000366B9",
+  "name": "InstaMash",
+  "grip": "owner_box_corner",
+  "template": "00184DA5",
+  "intent": "Owner's magazine grip adapted to a box: a corner in the hand, thumb on the front, fingers on the back.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "contact",
+    "pinky": "contact"
+  },
+  "contact_segments": {
+    "index": "any",
+    "middle": "any",
+    "ring": "any",
+    "pinky": "any"
+  },
+  "palm": "free",
+  "thumb_opposition": true,
+  "prior": [
+    "bowl"
+  ],
+  "prior_weight": 0.3,
+  "anchor": [
+    0.7008,
+    7.4929,
+    10.1616
+  ],
+  "anchor_hand": [
+    2.637101385080614,
+    -0.4801954213614028,
+    1.8286214863839492
+  ],
+  "anchor_range": 3.5,
+  "axes": [
+    {
+      "object": [
+        -0.0051,
+        -1.0,
+        0.0021
+      ],
+      "hand": [
+        0.7097265429188324,
+        -0.05782874532346337,
+        -0.702099654397788
+      ],
+      "tolerance_deg": 60,
+      "symmetric": false
+    },
+    {
+      "object": [
+        0.9937,
+        -0.0053,
+        -0.1121
+      ],
+      "hand": [
+        -0.6728972185034673,
+        -0.3506987187446386,
+        -0.6513214267812658
+      ],
+      "tolerance_deg": 30,
+      "symmetric": false
+    }
+  ],
+  "split": {
+    "axis": [
+      0.9937,
+      -0.0053,
+      -0.1121
+    ],
+    "point": [
+      0.7008,
+      7.4929,
+      10.1616
+    ],
+    "a": [
+      "thumb"
+    ],
+    "b": [
+      "index",
+      "middle"
+    ]
+  }
+}
