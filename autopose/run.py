@@ -33,6 +33,7 @@ SIGMA = np.array([0.35, 0.35, 0.35, 0.8, 0.8, 0.8, 0.3, 0.3, 0.3, 0.2, 0.2, 0.2,
 PROXY_OFFSET = np.array([0.5, -1.0, 0.0])
 _MODELS = OrderedDict()
 AUTOPOSE_APPROVAL = 'autopose pose, blanket-approved'
+AUTOPOSE_DRAFT = 'autopose draft'
 
 
 def spec_path(spec_id):
@@ -160,7 +161,7 @@ def push(form_id, hand='right', spec_id=None, approve=False, render=True, note=N
         text = note or approval_note(result)
         editor.edit('set_review_state', {'state': 'offline_reviewed', 'note': text})
     else:
-        text = note or f"autopose draft (energy {result['energy']:.2f}); not owner-approved. {intent}"
+        text = note or f"{AUTOPOSE_DRAFT} (energy {result['energy']:.2f}); not owner-approved. {intent}"
         editor.edit('set_review_state', {'state': 'needs_review', 'note': text})
     editor.call('save')
     return renders

@@ -5,12 +5,13 @@
 
 A form is staged only when both hands are offline_reviewed or are owner-protected
 drafts, so empty or unfinished documents never reach the game. Install replaces
-only files it installed itself (data/installed.json); any other file already in
-ROCK's folder (owner-accepted or other mods' offsets) is never touched.
+only files it installed itself and that are unchanged since (data/installed.json
+keeps their hashes); poses saved in game and other files are never touched.
 Resumable: staging skips forms whose export already exists unless --force.
 """
 import argparse
 import ctypes
+import hashlib
 import json
 import shutil
 import time
@@ -78,26 +79,42 @@ def stage(force=False, log=print):
     log(f'done: staged {staged}, skipped {len(skipped)}')
 
 
+def _digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 def install(log=print):
+    """Copy staged exports into ROCK's folder. A file is replaced only while it still holds exactly
+    what autopose installed (data/installed.json keeps its hash); a file changed since, such as a
+    pose the owner saved in game, and any file autopose never installed, is left alone."""
     target = rock_offsets_dir()
     target.mkdir(parents=True, exist_ok=True)
     wanted = {f'{i.get("plugin", "Fallout4.esm")}_{i["form_id"]}.json'
               for items in catalog.targets().values() for i in items}
-    ours = set(json.loads(MANIFEST.read_text(encoding='utf-8'))) if MANIFEST.exists() else set()
-    copied, kept = 0, 0
+    ours = json.loads(MANIFEST.read_text(encoding='utf-8')) if MANIFEST.exists() else {}
+    if isinstance(ours, list):                          # first manifest: names of the 2026-09-30 install
+        ours = {name: _digest(STAGING / name) for name in ours if (STAGING / name).exists()}
+    copied, kept, changed = 0, 0, []
     for source in sorted(STAGING.glob('*.json')):
         if source.name not in wanted:
             continue
         destination = target / source.name
-        if destination.exists() and source.name not in ours:
-            kept += 1
-            continue
+        if destination.exists():
+            if source.name not in ours:
+                kept += 1
+                continue
+            if _digest(destination) != ours[source.name]:
+                changed.append(source.name)
+                ours.pop(source.name)                   # changed outside autopose: no longer ours
+                continue
         json.loads(source.read_text(encoding='utf-8'))                      # never install a malformed file
         shutil.copy2(source, destination)
-        ours.add(source.name)
+        ours[source.name] = _digest(destination)
         copied += 1
-    MANIFEST.write_text(json.dumps(sorted(ours), indent=0), encoding='utf-8')
+    MANIFEST.write_text(json.dumps(ours, indent=0, sort_keys=True), encoding='utf-8')
     log(f'installed {copied} into {target}; kept {kept} files autopose did not install')
+    if changed:
+        log(f'kept {len(changed)} files changed since autopose installed them: {", ".join(changed)}')
 
 
 def main():

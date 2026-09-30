@@ -3,8 +3,8 @@
 Each form uses its mesh's spec (data/spec_map.json from autospec). The editor's
 apply_batch command writes the projects and ROCK exports directly, without loading
 meshes or rendering review views: these poses carry the owner's blanket approval
-(2026-09-29), and the editor replaces a reviewed hand only when its note is that
-approval. data/pushed.json records the result file time each form/hand was pushed
+(2026-09-29), and the editor replaces a hand only when its note shows autopose wrote
+it, so reviewed, imported and in-game poses stay. data/pushed.json records the result file time each form/hand was pushed
 from, so only newer search results are sent; protected drafts are never sent.
 """
 import json
@@ -12,7 +12,7 @@ import time
 
 from . import catalog, editor
 from .config import DATA
-from .run import AUTOPOSE_APPROVAL, approval_note, editor_placement, result_path
+from .run import AUTOPOSE_APPROVAL, AUTOPOSE_DRAFT, approval_note, editor_placement, result_path
 
 LEDGER = DATA / 'pushed.json'
 FAILURES = DATA / 'push_failures.json'
@@ -54,7 +54,8 @@ def push_catalog(hands=('right', 'left'), log=print):
             translate, rotation = editor_placement(result)
             batch.append({'id': form_id, 'hand': hand, 'translate': translate, 'rotation': rotation,
                           'joints': result['joints'], 'note': approval_note(result)})
-        reply = editor.call('apply_batch', {'items': batch, 'approvalPrefix': AUTOPOSE_APPROVAL, 'export': True})
+        reply = editor.call('apply_batch', {'items': batch, 'approvalPrefix': AUTOPOSE_APPROVAL,
+                                            'ownedNotePrefixes': [AUTOPOSE_DRAFT], 'export': True})
         skipped = reply['skipped']
         for key, *_, stamp in chunk:
             if key.upper() in {k.upper() for k in skipped}:
