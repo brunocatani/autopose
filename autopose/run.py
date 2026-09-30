@@ -3,7 +3,7 @@
     python -m autopose.run search 0001F90A --hands right left [--restarts 12 --iterations 150]
     python -m autopose.run search --all --hands right left     # every spec (hand-written or auto)
     python -m autopose.run push 0001F90A --hands left          # needs the editor running
-    python -m autopose.run push-catalog --hands right left --approve
+    python -m autopose.run push-catalog --hands right left     # batch-approve newer results
 
 Search runs every (mesh, hand, restart) job on a process pool and keeps each
 mesh/hand's best restart; existing results are skipped unless --force, so an
@@ -130,6 +130,11 @@ def editor_placement(result):
     return translate.tolist(), (q / np.linalg.norm(q)).tolist()
 
 
+def approval_note(result):
+    return (f"{AUTOPOSE_APPROVAL} by the owner on 2026-09-29 without per-item review "
+            f"(energy {result['energy']:.2f}). {result['spec'].get('intent', '')}")[:512]
+
+
 def push(form_id, hand='right', spec_id=None, approve=False, render=True, note=None):
     """Write a result into a form's project for one hand. Approval needs the six fresh
     review renders, so approve implies render. Never touches protected poses or reviewed
@@ -152,8 +157,7 @@ def push(form_id, hand='right', spec_id=None, approve=False, render=True, note=N
     renders = [editor.call('render', {'view': v, 'zoom': 1.4})['path'] for v in VIEWS] if (render or approve) else []
     intent = result['spec'].get('intent', '')
     if approve:
-        text = note or (f"{AUTOPOSE_APPROVAL} by the owner on 2026-09-29 without per-item review "
-                        f"(energy {result['energy']:.2f}). {intent}")
+        text = note or approval_note(result)
         editor.edit('set_review_state', {'state': 'offline_reviewed', 'note': text})
     else:
         text = note or f"autopose draft (energy {result['energy']:.2f}); not owner-approved. {intent}"
@@ -187,7 +191,7 @@ def main():
                 log('\n'.join(push(form_id, hand, approve=args.approve)))
     else:
         from .batch import push_catalog
-        push_catalog(args.hands, approve=args.approve, log=log)
+        push_catalog(args.hands, log=log)
 
 
 if __name__ == '__main__':

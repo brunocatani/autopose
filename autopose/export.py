@@ -1,7 +1,6 @@
 """Export approved catalog poses from Offset Maker and install them as ROCK saved grab offsets.
 
     python -m autopose.export stage      # Offset Maker export_both per form -> offset_maker/exports
-    python -m autopose.export stage --changed   # re-export only forms the latest push-catalog changed
     python -m autopose.export install    # copy staged files into ROCK's SavedGrabOffsets folder
 
 A form is staged only when both hands are offline_reviewed or are owner-protected
@@ -52,10 +51,9 @@ def _hand_ready(form_id, hand, protected):
     return True
 
 
-def stage(force=False, log=print, only=None):
+def stage(force=False, log=print):
     protected = catalog.protected()
-    forms = [(i['form_id'], i.get('plugin', 'Fallout4.esm')) for items in catalog.targets().values() for i in items
-             if only is None or i['form_id'] in only]
+    forms = [(i['form_id'], i.get('plugin', 'Fallout4.esm')) for items in catalog.targets().values() for i in items]
     skipped, staged, started = {}, 0, time.time()
     for n, (form_id, plugin) in enumerate(forms, 1):
         target = STAGING / f'{plugin}_{form_id}.json'
@@ -106,15 +104,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('command', choices=('stage', 'install'))
     parser.add_argument('--force', action='store_true')
-    parser.add_argument('--changed', action='store_true', help='re-export the forms the latest push-catalog changed')
     args = parser.parse_args()
     log = lambda m: print(m, flush=True)
-    if args.command == 'install':
-        install(log)
-    elif args.changed:
-        stage(True, log, set(json.loads((DATA / 'pushed_last.json').read_text(encoding='utf-8'))))
-    else:
-        stage(args.force, log)
+    install(log) if args.command == 'install' else stage(args.force, log)
 
 
 if __name__ == '__main__':
