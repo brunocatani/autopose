@@ -1,9 +1,9 @@
 {
   "form_id": "00248FD3",
   "name": "Super Mutant Heavy Gauntlets",
-  "authored": "manual family edge",
+  "authored": "manual family opening",
   "grip": "edge_grip",
-  "intent": "Edge grip: thumb on the top face, fingers underneath, item extending away.",
+  "intent": "Armour plate held by its edge: thumb on the outside, fingers behind.",
   "fingers": {
     "thumb": "contact",
     "index": "contact",

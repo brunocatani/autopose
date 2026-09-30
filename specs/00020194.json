@@ -1,0 +1,47 @@
+{
+  "form_id": "00020194",
+  "name": "Coffee Tin",
+  "authored": "manual family side_wrap",
+  "grip": "side_wrap",
+  "intent": "Palm on the side wall, fingers spread around the body, thumb along the wall.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "contact",
+    "pinky": "contact"
+  },
+  "palm": "contact",
+  "thumb_opposition": false,
+  "axes": [
+    {
+      "object": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "hand": [
+        0.34,
+        0.0,
+        -0.94
+      ],
+      "tolerance_deg": 25,
+      "symmetric": true
+    }
+  ],
+  "anchor": [
+    7.012,
+    0.028,
+    7.734
+  ],
+  "anchor_hand": [
+    5.4,
+    -1.5,
+    -0.3
+  ],
+  "anchor_range": 2.0,
+  "prior": [
+    "cylinder_bottle",
+    "mug"
+  ]
+}

@@ -1,9 +1,9 @@
 {
   "form_id": "00140C42",
   "name": "T-60 Chest Piece",
-  "authored": "manual family rim_top",
+  "authored": "manual family opening",
   "grip": "rim_hook",
-  "intent": "Fingers hooked inside the rim, thumb on the outside wall.",
+  "intent": "Carried by the opening: fingers hooked inside the rim, thumb on the outer wall.",
   "fingers": {
     "thumb": "contact",
     "index": "contact",
@@ -23,9 +23,9 @@
   "axes": [
     {
       "object": [
-        0.0,
-        0.0,
-        -1.0
+        0.0016,
+        0.4314,
+        0.9022
       ],
       "hand": [
         1,
@@ -37,9 +37,9 @@
     },
     {
       "object": [
-        -0.977,
-        -0.2133,
-        0.0
+        -0.9997,
+        0.0223,
+        -0.0089
       ],
       "hand": [
         0,
@@ -51,9 +51,9 @@
     }
   ],
   "anchor": [
-    -9.959,
-    -8.71,
-    27.979
+    -17.28,
+    -11.36,
+    1.757
   ],
   "anchor_hand": [
     6.0,
@@ -63,14 +63,14 @@
   "anchor_range": 3.0,
   "split": {
     "axis": [
-      -0.977,
-      -0.213,
-      0.0
+      -1.0,
+      0.022,
+      -0.009
     ],
     "point": [
-      -9.959,
-      -8.71,
-      27.979
+      -17.28,
+      -11.36,
+      1.757
     ],
     "a": [
       "thumb"

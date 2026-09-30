@@ -1,0 +1,86 @@
+{
+  "form_id": "0009C05B",
+  "name": "Red Bandana",
+  "authored": "manual family opening",
+  "grip": "edge_grip",
+  "intent": "Armour plate held by its edge: thumb on the outside, fingers behind.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "contact",
+    "pinky": "relaxed"
+  },
+  "contact_segments": {
+    "thumb": "any",
+    "index": "any",
+    "middle": "any",
+    "ring": "any",
+    "pinky": "any"
+  },
+  "palm": "free",
+  "axes": [
+    {
+      "object": [
+        -0.015,
+        -0.0298,
+        -0.9994
+      ],
+      "hand": [
+        0.0,
+        -0.3,
+        -0.95
+      ],
+      "tolerance_deg": 45,
+      "symmetric": true
+    },
+    {
+      "object": [
+        0.9999,
+        -0.0045,
+        -0.0148
+      ],
+      "hand": [
+        -1,
+        0,
+        0
+      ],
+      "tolerance_deg": 35,
+      "symmetric": false
+    }
+  ],
+  "anchor": [
+    2.246,
+    0.258,
+    2.054
+  ],
+  "anchor_hand": [
+    5.0,
+    -1.3,
+    -3.3
+  ],
+  "anchor_range": 4.5,
+  "split": {
+    "axis": [
+      -0.015,
+      -0.03,
+      -0.999
+    ],
+    "point": [
+      2.246,
+      0.258,
+      2.054
+    ],
+    "a": [
+      "thumb"
+    ],
+    "b": [
+      "index",
+      "middle"
+    ]
+  },
+  "prior": [
+    "bowl"
+  ],
+  "prior_weight": 0.3
+}

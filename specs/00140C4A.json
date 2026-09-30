@@ -1,9 +1,9 @@
 {
   "form_id": "00140C4A",
   "name": "T-60 Helm",
-  "authored": "manual family rim_bottom",
+  "authored": "manual family opening",
   "grip": "rim_hook",
-  "intent": "Fingers hooked inside the rim, thumb on the outside wall.",
+  "intent": "Carried by the opening: fingers hooked inside the rim, thumb on the outer wall.",
   "fingers": {
     "thumb": "contact",
     "index": "contact",
@@ -37,8 +37,8 @@
     },
     {
       "object": [
-        -0.1745,
-        -0.9847,
+        -0.0612,
+        0.9981,
         0.0
       ],
       "hand": [
@@ -51,9 +51,9 @@
     }
   ],
   "anchor": [
-    -2.32,
-    -14.887,
-    0.716
+    -0.769,
+    14.011,
+    2.356
   ],
   "anchor_hand": [
     6.0,
@@ -63,14 +63,14 @@
   "anchor_range": 3.0,
   "split": {
     "axis": [
-      -0.174,
-      -0.985,
+      -0.061,
+      0.998,
       0.0
     ],
     "point": [
-      -2.32,
-      -14.887,
-      0.716
+      -0.769,
+      14.011,
+      2.356
     ],
     "a": [
       "thumb"

@@ -1,9 +1,9 @@
 {
   "form_id": "001C67B4",
   "name": "Dog Helmet",
-  "authored": "manual family rim_bottom",
+  "authored": "manual family opening",
   "grip": "rim_hook",
-  "intent": "Fingers hooked inside the rim, thumb on the outside wall.",
+  "intent": "Carried by the opening: fingers hooked inside the rim, thumb on the outer wall.",
   "fingers": {
     "thumb": "contact",
     "index": "contact",
@@ -37,8 +37,8 @@
     },
     {
       "object": [
-        0.1095,
-        0.994,
+        -0.2394,
+        0.9709,
         0.0
       ],
       "hand": [
@@ -51,9 +51,9 @@
     }
   ],
   "anchor": [
-    1.101,
-    10.651,
-    0.604
+    -2.639,
+    10.419,
+    2.075
   ],
   "anchor_hand": [
     6.0,
@@ -63,14 +63,14 @@
   "anchor_range": 3.0,
   "split": {
     "axis": [
-      0.11,
-      0.994,
+      -0.239,
+      0.971,
       0.0
     ],
     "point": [
-      1.101,
-      10.651,
-      0.604
+      -2.639,
+      10.419,
+      2.075
     ],
     "a": [
       "thumb"

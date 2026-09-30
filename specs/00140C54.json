@@ -1,9 +1,9 @@
 {
   "form_id": "00140C54",
   "name": "Raider Power Helm",
-  "authored": "manual family rim_bottom",
+  "authored": "manual family opening",
   "grip": "rim_hook",
-  "intent": "Fingers hooked inside the rim, thumb on the outside wall.",
+  "intent": "Carried by the opening: fingers hooked inside the rim, thumb on the outer wall.",
   "fingers": {
     "thumb": "contact",
     "index": "contact",
@@ -37,8 +37,8 @@
     },
     {
       "object": [
-        0.1782,
-        0.984,
+        0.1413,
+        0.99,
         0.0
       ],
       "hand": [
@@ -51,9 +51,9 @@
     }
   ],
   "anchor": [
-    2.529,
-    13.648,
-    -0.107
+    1.966,
+    15.056,
+    1.407
   ],
   "anchor_hand": [
     6.0,
@@ -63,14 +63,14 @@
   "anchor_range": 3.0,
   "split": {
     "axis": [
-      0.178,
-      0.984,
+      0.141,
+      0.99,
       0.0
     ],
     "point": [
-      2.529,
-      13.648,
-      -0.107
+      1.966,
+      15.056,
+      1.407
     ],
     "a": [
       "thumb"

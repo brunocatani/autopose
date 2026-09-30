@@ -1,0 +1,86 @@
+{
+  "form_id": "00154ABD",
+  "name": "T-45 Left Arm",
+  "authored": "manual family opening",
+  "grip": "edge_grip",
+  "intent": "Armour plate held by its edge: thumb on the outside, fingers behind.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "contact",
+    "pinky": "relaxed"
+  },
+  "contact_segments": {
+    "thumb": "any",
+    "index": "any",
+    "middle": "any",
+    "ring": "any",
+    "pinky": "any"
+  },
+  "palm": "free",
+  "axes": [
+    {
+      "object": [
+        0.4242,
+        -0.0101,
+        -0.9055
+      ],
+      "hand": [
+        0.0,
+        -0.3,
+        -0.95
+      ],
+      "tolerance_deg": 45,
+      "symmetric": true
+    },
+    {
+      "object": [
+        0.6992,
+        -0.6318,
+        0.3346
+      ],
+      "hand": [
+        -1,
+        0,
+        0
+      ],
+      "tolerance_deg": 35,
+      "symmetric": false
+    }
+  ],
+  "anchor": [
+    9.906,
+    -10.503,
+    12.621
+  ],
+  "anchor_hand": [
+    5.0,
+    -1.3,
+    -3.3
+  ],
+  "anchor_range": 4.5,
+  "split": {
+    "axis": [
+      0.424,
+      -0.01,
+      -0.906
+    ],
+    "point": [
+      9.906,
+      -10.503,
+      12.621
+    ],
+    "a": [
+      "thumb"
+    ],
+    "b": [
+      "index",
+      "middle"
+    ]
+  },
+  "prior": [
+    "bowl"
+  ],
+  "prior_weight": 0.3
+}

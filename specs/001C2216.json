@@ -1,0 +1,87 @@
+{
+  "form_id": "001C2216",
+  "name": "Minutemen General's Hat",
+  "authored": "manual family opening",
+  "grip": "rim_hook",
+  "intent": "Carried by the opening: fingers hooked inside the rim, thumb on the outer wall.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "contact",
+    "pinky": "relaxed"
+  },
+  "contact_segments": {
+    "thumb": "any",
+    "index": "any",
+    "middle": "any",
+    "ring": "any",
+    "pinky": "any"
+  },
+  "palm": "free",
+  "thumb_opposition": true,
+  "axes": [
+    {
+      "object": [
+        -0.0,
+        0.0487,
+        0.9988
+      ],
+      "hand": [
+        1,
+        0,
+        0
+      ],
+      "tolerance_deg": 35,
+      "symmetric": false
+    },
+    {
+      "object": [
+        0.0011,
+        0.9988,
+        -0.0487
+      ],
+      "hand": [
+        0,
+        -1,
+        0
+      ],
+      "tolerance_deg": 40,
+      "symmetric": false
+    }
+  ],
+  "anchor": [
+    -0.064,
+    10.262,
+    1.573
+  ],
+  "anchor_hand": [
+    6.0,
+    -2.0,
+    -2.5
+  ],
+  "anchor_range": 3.0,
+  "split": {
+    "axis": [
+      0.001,
+      0.999,
+      -0.049
+    ],
+    "point": [
+      -0.064,
+      10.262,
+      1.573
+    ],
+    "a": [
+      "thumb"
+    ],
+    "b": [
+      "index",
+      "middle"
+    ]
+  },
+  "prior": [
+    "mug"
+  ],
+  "prior_weight": 0.3
+}

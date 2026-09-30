@@ -1,0 +1,87 @@
+{
+  "form_id": "00023432",
+  "name": "Army Helmet",
+  "authored": "manual family opening",
+  "grip": "rim_hook",
+  "intent": "Carried by the opening: fingers hooked inside the rim, thumb on the outer wall.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "contact",
+    "pinky": "relaxed"
+  },
+  "contact_segments": {
+    "thumb": "any",
+    "index": "any",
+    "middle": "any",
+    "ring": "any",
+    "pinky": "any"
+  },
+  "palm": "free",
+  "thumb_opposition": true,
+  "axes": [
+    {
+      "object": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "hand": [
+        1,
+        0,
+        0
+      ],
+      "tolerance_deg": 35,
+      "symmetric": false
+    },
+    {
+      "object": [
+        -0.8897,
+        0.4566,
+        0.0
+      ],
+      "hand": [
+        0,
+        -1,
+        0
+      ],
+      "tolerance_deg": 40,
+      "symmetric": false
+    }
+  ],
+  "anchor": [
+    -6.813,
+    4.507,
+    1.998
+  ],
+  "anchor_hand": [
+    6.0,
+    -2.0,
+    -2.5
+  ],
+  "anchor_range": 3.0,
+  "split": {
+    "axis": [
+      -0.89,
+      0.457,
+      0.0
+    ],
+    "point": [
+      -6.813,
+      4.507,
+      1.998
+    ],
+    "a": [
+      "thumb"
+    ],
+    "b": [
+      "index",
+      "middle"
+    ]
+  },
+  "prior": [
+    "mug"
+  ],
+  "prior_weight": 0.3
+}

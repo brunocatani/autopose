@@ -1,0 +1,87 @@
+{
+  "form_id": "00154AC8",
+  "name": "X-01 Torso",
+  "authored": "manual family opening",
+  "grip": "rim_hook",
+  "intent": "Carried by the opening: fingers hooked inside the rim, thumb on the outer wall.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "contact",
+    "pinky": "relaxed"
+  },
+  "contact_segments": {
+    "thumb": "any",
+    "index": "any",
+    "middle": "any",
+    "ring": "any",
+    "pinky": "any"
+  },
+  "palm": "free",
+  "thumb_opposition": true,
+  "axes": [
+    {
+      "object": [
+        0.1063,
+        -0.9943,
+        -0.0091
+      ],
+      "hand": [
+        1,
+        0,
+        0
+      ],
+      "tolerance_deg": 35,
+      "symmetric": false
+    },
+    {
+      "object": [
+        0.7205,
+        0.0707,
+        0.6898
+      ],
+      "hand": [
+        0,
+        -1,
+        0
+      ],
+      "tolerance_deg": 40,
+      "symmetric": false
+    }
+  ],
+  "anchor": [
+    8.923,
+    18.193,
+    24.913
+  ],
+  "anchor_hand": [
+    6.0,
+    -2.0,
+    -2.5
+  ],
+  "anchor_range": 3.0,
+  "split": {
+    "axis": [
+      0.721,
+      0.071,
+      0.69
+    ],
+    "point": [
+      8.923,
+      18.193,
+      24.913
+    ],
+    "a": [
+      "thumb"
+    ],
+    "b": [
+      "index",
+      "middle"
+    ]
+  },
+  "prior": [
+    "mug"
+  ],
+  "prior_weight": 0.3
+}

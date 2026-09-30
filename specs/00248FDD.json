@@ -1,9 +1,9 @@
 {
   "form_id": "00248FDD",
   "name": "Super Mutant Bladed Helmet",
-  "authored": "manual family rim_bottom",
+  "authored": "manual family opening",
   "grip": "rim_hook",
-  "intent": "Fingers hooked inside the rim, thumb on the outside wall.",
+  "intent": "Carried by the opening: fingers hooked inside the rim, thumb on the outer wall.",
   "fingers": {
     "thumb": "contact",
     "index": "contact",
@@ -23,9 +23,9 @@
   "axes": [
     {
       "object": [
-        0.0,
-        0.0,
-        1.0
+        0.0002,
+        -0.4143,
+        0.9101
       ],
       "hand": [
         1,
@@ -37,9 +37,9 @@
     },
     {
       "object": [
-        0.2523,
-        0.9676,
-        0.0
+        0.9608,
+        -0.2524,
+        -0.1151
       ],
       "hand": [
         0,
@@ -51,9 +51,9 @@
     }
   ],
   "anchor": [
-    3.957,
-    10.268,
-    1.155
+    4.709,
+    7.737,
+    1.987
   ],
   "anchor_hand": [
     6.0,
@@ -63,14 +63,14 @@
   "anchor_range": 3.0,
   "split": {
     "axis": [
-      0.252,
-      0.968,
-      0.0
+      0.961,
+      -0.252,
+      -0.115
     ],
     "point": [
-      3.957,
-      10.268,
-      1.155
+      4.709,
+      7.737,
+      1.987
     ],
     "a": [
       "thumb"

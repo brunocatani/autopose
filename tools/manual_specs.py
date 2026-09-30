@@ -327,6 +327,56 @@ def side_wrap(tri):
                 prior=['cylinder_bottle', 'mug'])
 
 
+def _end_openings(v, centre, axes, dims):
+    """Hollow ends: the slab at each end of each principal axis whose cross-section is a ring
+    (armour legs, sleeves, helmet neck holes). Returns (hole radius, end direction, slab points)."""
+    out = []
+    # World up too: a helmet's neck hole faces down even when its principal axes are tilted.
+    candidates = list(zip(axes, dims)) + [(np.array([0.0, 0.0, 1.0]), float(np.ptp(v[:, 2])))]
+    for e, length in candidates:
+        t = (v - centre) @ e
+        width = max(1.5, 0.06 * float(length))
+        for side in (1, -1):
+            slab = v[(t * side) > (t * side).max() - width]
+            if len(slab) < 60:
+                continue
+            flat = slab - slab.mean(0)
+            flat -= np.outer(flat @ e, e)
+            radius = np.linalg.norm(flat, axis=1)
+            hole, outer = float(radius.min()), float(np.percentile(radius, 90))
+            if hole > 2.0 and hole > 0.4 * outer:
+                out.append((hole, e * side, slab))
+    return out
+
+
+def opening(tri):
+    """Armour carried by an opening (owner, 2026-09-30: armour resting on the palm made no sense):
+    fingers hooked inside the widest hollow end, thumb on the outer wall. Plates without an
+    opening are held by the edge instead."""
+    v = surface(tri)
+    centre, axes, dims, _ = autospec.shape(tri)
+    ends = _end_openings(v, centre, axes, dims)
+    if not ends:
+        spec = edge(tri)
+        spec['intent'] = 'Armour plate held by its edge: thumb on the outside, fingers behind.'
+        return spec
+    hole, end, slab = max(ends, key=lambda o: o[0])
+    middle = slab.mean(0)
+    flat = slab - middle
+    flat -= np.outer(flat @ end, end)
+    k = int(np.argmax(np.linalg.norm(flat, axis=1)))
+    radial = flat[k] / np.linalg.norm(flat[k])
+    into = -end                                          # from the opening into the piece
+    grip = slab[k] - radial * 0.4 + into * 1.0
+    return dict(grip='rim_hook', intent='Carried by the opening: fingers hooked inside the rim, thumb on the outer wall.',
+                fingers={'thumb': 'contact', 'index': 'contact', 'middle': 'contact', 'ring': 'contact', 'pinky': 'relaxed'},
+                contact_segments=ANY, palm='free', thumb_opposition=True,
+                axes=[axis(into, [1, 0, 0], 35), axis(radial, [0, -1, 0], 40)],
+                anchor=pt(grip), anchor_hand=[6.0, -2.0, -2.5], anchor_range=3.0,
+                split={'axis': pt(radial), 'point': pt(grip), 'a': ['thumb'], 'b': ['index', 'middle']},
+                prior=['mug'], prior_weight=0.3)
+
+
 FAMILIES = {
     'neck_vase': lambda v: neck(v, 0.35, 0.92),
     'neck_bottle': lambda v: neck(v, 0.55, 0.92, prior=['bottle', 'cylinder_bottle']),
@@ -337,7 +387,6 @@ FAMILIES = {
     'shaft_handle': lambda v: shaft(v, 0.2, 'thick'),
     'shaft_center': lambda v: shaft(v, 0.5, 'center'),
     'rim_top': lambda v: rim(v, 'top'),
-    'rim_bottom': lambda v: rim(v, 'bottom'),
     'edge': edge,
     'handle': handle,
     'handle_top': lambda v: handle(v, [0, 0, 1]),
@@ -346,6 +395,7 @@ FAMILIES = {
     'fingertip': fingertip,
     'utensil': utensil,
     'stalk': stalk,
+    'opening': opening,
     'side_wrap': side_wrap,
     'knife': knife,
     'brim': brim,
@@ -358,7 +408,7 @@ ASSIGN = {
     'neck_vase': ['00061AF0', '00061AFB', '00061AB1', '00061AB6', '00061AD0', '00061ADF', '000AC8D9', '000AC8CF', '000AC8E0',
                   '0005E1AE', '0005E1B3', '000488CC', '0005E1AF', '0005E1B4', '000488BA', '000AC8EE', '000AC914', '000AC8EC',
                   '000AC909', '000AC8ED', '000AC913', '000AC8C8', '000AC8CA', '000AC8BF', '000AC8BE', '000AC8C0', '000B1647',
-                  '0003F8C1', '00078309', '0007830A', '000EC8AD'],
+                  '0003F8C1', '00078309', '0007830A', '000EC8AD', '000488BC', '00061ABB', '00061AE0', '00061AFD', '000AC8C1', '000AC8CC', '000AC8E1', '000AC915', '000AC916', '000AC917'],
     'neck_bottle': ['000DF24D', '000DF221', '000DEDE1', '0004835A'],
     'neck_body': ['00176052', '00176053'],
     'neck_stem': ['0001D975', '000EC8B6'],
@@ -369,12 +419,10 @@ ASSIGN = {
     'shaft_center': ['0023C85C'],
     # Open containers and armour by an opening's rim.
     'rim_top': ['0005E1B1', '0005E1B6', '000AC91B', '000AC918', '000AC91A', '0001A333', '0001A32F', '0011DA11',
-                '0006D140', '000E3776', '000A81AF', '00140C42', '000536C4'],
-    'rim_bottom': ['00154ABF', '00140C4E', '00140C4A', '00140C54', '001C67B4', '00248FDD'],
+                '0006D140', '000E3776', '000A81AF'],
     # Flat boxes, boards and sheets by an edge.
     'edge': ['0005821E', '00159F0D', '001A6396', '001D33D2', '000E1FF6', '000E3782', '001CC26F',
-             '00034604', '001C67B1', '001921D8', '00248FD3',
-             # Owner (2026-09-29): books by the side edge, thumb on the front cover, fingers behind.
+             '00034604', '001921D8', # Owner (2026-09-29): books by the side edge, thumb on the front cover, fingers behind.
              '0015799C', '0015799E'],
     # Handle bars.
     'handle': ['0005927E', '00059AD1', '000FCE33', '0004B273', '001C7F23', '000BA073', '00140C3B', '000754E4', '00059AEC', '0003D3A8', '00059B0C',
@@ -389,13 +437,31 @@ ASSIGN = {
     'tape_claw': ['0004D1F2'],
     # Plants and bundles by the stems (owner, razorgrain).
     'stalk': ['000E0043', '000F742E', '001C4013', '001C400D', '000E34E9', '001C4011'],
-    # Owner thermos photo: round bodies too wide for a fist, palm on the side wall (trial item first).
-    'side_wrap': ['00020191'],
+    # Owner thermos photo (coffee tin approved 2026-09-30): round bodies too wide for a fist, palm on the side wall.
+    'side_wrap': ['00020191', '0001D95B', '0001D95C', '00020194', '0003F8C0', '0004693B', '00060EA2', '000822D3', '0009BC88', '000A018C',
+                  '000A018E', '000A0190', '000A50F5', '000A50F7', '000B91FF', '000BA3F7', '000BA3F8', '000DF265', '000EC8B8',
+                  '000FAFEB', '0013A3E0', '00173B13', '001994AB', '001A7DA5', '001A7DA6', '001AB5ED', '001AB5EE', '001C0FC2',
+                  '000488B8', '0005E1AD', '0005E1B2', '00061ABC', '00061AE1', '00061AFE', '000AC8C2', '000AC8CD', '000AC8E3',
+                  '000AC8E6', '000AC8EA'],
     'brim': ['00248FDE', '000E3710', '001E5F6C', '000E517D', '000316D4', '00144F04', '000F6D89', '000F6D86', '000F6D85',
              '001FA250', '000A28D8', '000FC104', '001F9790', '000E5086', '000A36C0', '000B3F4D', '000A740E', '0014E58E',
              '00118865', '000FC396', '000E2E2E', '000DF457', '0012571C'],
     # Too thick to pinch at an edge: carried flat on the palm.
     'tray': ['0006B165'],
+    # Armour and power armour carried by an opening or an edge (owner, 2026-09-30).
+    'opening': [
+               '00154AC2', '00154ABF', '00154ABD', '00154AC0', '00140C51', '00140C4E', '00140C4C', '00140C4F', '00140C42', '00140C4A',
+               '00140C3D', '00140C3F', '00154AC8', '00154AC5', '00154AC3', '00154AC6', '00140C57', '00140C54', '00140C52', '00140C55',
+               '00140C53', '00140C56', '00248FD3', '00248FD4', '00248FD6', '00248FD7', '00248FD8', '00248FD9', '00248FDA', '00248FDB',
+               '00248FDC', '00248FDD', '00248FDF', '00248FE0', '00248FE1', '00248FE2', '00248FE3', '0013BCD1', '00023432', '000F6D8C',
+               '0011D3C6', '0011E2C8', '0011D3C4', '0011D3C3', '000AF0EB', '000AF0EA', '000AF0EE', '000AF0F7', '000AF0F6', '000AF0E4',
+               '001B5ACC', '0009C05B', '0018B210', '001C67B1', '001C67B4', '001C67B2', '001C67B3', '000DEDE9', '000DEDE7', '000E370E',
+               '0004322C', '000D4166', '00042565', '001184C1', '0018B214', '000CEAC4', '001574C7', '000FFC21', '001153DB', '000E1AF8',
+               '000E1AF6', '000E1A39', '001FE1A6', '000DEDEB', '0007B9C3', '000D415A', '0011E46D', '0004B933', '000787D3', '000536C2',
+               '000536C4', '001C2214', '001C2216', '000E517B', '0001F17B', '000787D8', '000787DB', '000732B5', '0007239E', '000787EC',
+               '0008158D', '000B2D8E', '000B2D8D', '0018E417', '0018E419', '0018E41B', '0018E411', '0018E40F', '0018E413', '0018E40D',
+               '0018E415', '000AF0E2', '00117EB7', '000E4501', '000E44FF', '00136335', '0018796A', '00187976', '0018796C', '00187970',
+               '00187974', '00156C0B', '000821B6'],
 }
 # Clipboards and folders: fingers flat behind, thumb in front.
 READING = ['0008E739', '0022579F', '0001F92F', '0001CAD1']
