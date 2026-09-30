@@ -21,6 +21,9 @@ EDGE_UP = autospec.EDGE_UP
 ALL5 = autospec.ALL5
 ANY = {'thumb': 'any', 'index': 'any', 'middle': 'any', 'ring': 'any', 'pinky': 'any'}
 axis, pt, power = autospec.axis, autospec.pt, autospec.power
+WEB = [5.0, -1.3, -3.3]
+# From the web to the thumb-index pinch: the handle rests in the web and runs out over the back of the hand.
+UTENSIL_FORWARD = [round(float(c), 3) for c in (np.subtract(PINCH, WEB) / np.linalg.norm(np.subtract(PINCH, WEB)))]
 
 
 def surface(tri, count=30000, seed=0):
@@ -210,6 +213,104 @@ def reading_loose(tri):
     return spec
 
 
+def utensil(tri):
+    """Eating grip (owner photo): the handle between the thumb pad and the side of the index
+    finger, the middle finger under it, ring and pinky curled, bowl or tines forward and up."""
+    v = surface(tri)
+    centre, axes, dims, _ = autospec.shape(tri)
+    e1, e2, e3 = axes
+    t = (v - centre) @ e1
+    wide = [np.percentile(np.abs((v - centre)[m] @ e2), 90) for m in (t < 0, t > 0)]
+    forward = e1 if wide[1] > wide[0] else -e1
+    s = (v - centre) @ forward
+    length = float(s.max() - s.min())
+    station, width = s.max() - 0.42 * length, max(0.3, length / 40)
+    point = v[np.abs(s - station) < width].mean(0)
+    # The bowl's rim stands above its middle on the concave side.
+    bowl = v[s > s.max() - 0.3 * length]
+    lateral = np.abs((bowl - bowl.mean(0)) @ e2)
+    rim_up = (bowl[lateral > np.percentile(lateral, 70)] @ e3).mean() > (bowl[lateral < np.percentile(lateral, 30)] @ e3).mean()
+    up = e3 if rim_up else -e3
+    return dict(grip='utensil', intent='Eating grip: handle between thumb pad and index side, middle finger under it, '
+                                       'ring and pinky curled, bowl forward and up.',
+                fingers={'thumb': 'contact', 'index': 'contact', 'middle': 'contact', 'ring': 'relaxed', 'pinky': 'relaxed'},
+                relaxed_curl=0.3, contact_segments={'index': 'any', 'middle': 'any'}, palm='clear',
+                axes=[axis(forward, UTENSIL_FORWARD, 20), axis(up, [0.0, 0.5, -0.87], 60)],
+                anchor=pt(point), anchor_hand=PINCH, anchor_range=2.5,
+                pins=[{'object_point': pt(point - forward * 5.5), 'hand_point': WEB, 'radius': 1.5}],
+                prior=['pen'])
+
+
+def knife(tri):
+    """Cutting grip: fist on the handle, blade out of the thumb side."""
+    spec = shaft(tri, 0.2, 'thick')
+    centre, axes, _, _ = autospec.shape(tri)
+    e1 = np.asarray(axes[0])
+    handle = np.asarray(spec['anchor'])
+    blade = e1 if np.dot(centre - handle, e1) > 0 else -e1
+    spec['axes'] = [axis(blade, D, 20)]
+    spec['intent'] = 'Cutting grip: fist around the handle, blade out of the thumb side.'
+    return spec
+
+
+def brim(tri):
+    """Cap or hat held by the brim (owner photo): thumb on top, fingers under, crown hanging past.
+    None when the lower band does not stand out past the crown (no brim)."""
+    v = surface(tri)
+    z = v[:, 2]
+    z0, h = z.min(), np.ptp(z)
+    low, mid = v[z < z0 + 0.2 * h], v[(z > z0 + 0.45 * h) & (z < z0 + 0.8 * h)]
+    if len(mid) < 20 or len(low) < 20:
+        return None
+    crown = mid[:, :2].mean(0)
+    r_low = np.linalg.norm(low[:, :2] - crown, axis=1)
+    if np.percentile(r_low, 98) < 1.2 * np.percentile(np.linalg.norm(mid[:, :2] - crown, axis=1), 90):
+        return None
+    point = low[np.argmax(r_low)]
+    radial = np.array([point[0] - crown[0], point[1] - crown[1], 0.0])
+    radial /= np.linalg.norm(radial)
+    centre = np.array([crown[0], crown[1], point[2]])
+    spec = autospec.rim_pinch_spec({}, centre, radial, np.array([0.0, 0.0, 1.0]), 2 * float(np.linalg.norm(point - centre)))
+    spec.update(grip='brim_pinch', intent='Brim pinched between the thumb on top and the fingers underneath, crown hanging past.',
+                fingers={'thumb': 'contact', 'index': 'contact', 'middle': 'contact', 'ring': 'relaxed', 'pinky': 'relaxed'},
+                contact_segments={'middle': 'any'}, prior=['bowl'], prior_weight=0.3)
+    spec['split']['b'] = ['index', 'middle']
+    return spec
+
+
+def tape_claw(tri):
+    """Tape roll (owner photo): fingers clawed over the rim, thumb on the flat face."""
+    spec = edge(tri)
+    spec.update(grip='tape_claw', intent='Fingers clawed around the rim, thumb on the flat face.',
+                fingers={'thumb': 'contact', 'index': 'contact', 'middle': 'contact', 'ring': 'contact', 'pinky': 'contact'},
+                contact_segments=ANY, prior=['mug'])
+    spec['split']['b'] = ['index', 'middle', 'ring']
+    return spec
+
+
+def stalk(tri):
+    """Plants and bundles held by the stems (owner, 2026-09-29: razorgrain): fist around the
+    thinnest band 15-40 % in from either end of any principal axis, not on the leaves or heads."""
+    v = surface(tri)
+    centre, axes, dims, _ = autospec.shape(tri)
+    best = None
+    for e, length in zip(axes, dims):
+        if length < 8.0:
+            continue
+        t = (v - centre) @ e
+        width = max(0.5, float(length) / 30)
+        for side in (-1, 1):
+            for f in np.linspace(0.15, 0.4, 6):
+                station = (t.min() + f * length) if side < 0 else (t.max() - f * length)
+                r, c = _band_radius(v, e, station + centre @ e, width)
+                if r is not None and len(v[np.abs(t - station) < width]) >= 40 and (best is None or r < best[0]):
+                    best = (r, c, e)
+    r, c, e = best
+    return dict(grip='shaft_power', intent='Fist around the stems, leaves and heads free.', fingers=ALL5, wrap=True,
+                palm='contact', thumb_opposition=True, axes=[axis(e, D, 20, True)], anchor=pt(c),
+                anchor_hand=power(min(r, 2.5)), anchor_range=2.0, prior=['knife'] if r < 1.5 else ['cylinder_bottle'])
+
+
 FAMILIES = {
     'neck_vase': lambda v: neck(v, 0.35, 0.92),
     'neck_bottle': lambda v: neck(v, 0.55, 0.92, prior=['bottle', 'cylinder_bottle']),
@@ -227,6 +328,11 @@ FAMILIES = {
     'apex_hook': apex_hook,
     'pinch_thick': lambda v: pinch_end(v, 'thick'),
     'fingertip': fingertip,
+    'utensil': utensil,
+    'stalk': stalk,
+    'knife': knife,
+    'brim': brim,
+    'tape_claw': tape_claw,
     'tray': lambda tri: autospec.support_spec({}, tri.reshape(-1, 3), autospec.shape(tri)[0]),
 }
 
@@ -239,10 +345,10 @@ ASSIGN = {
     'neck_bottle': ['000DF24D', '000DF221', '000DEDE1', '0004835A'],
     'neck_body': ['00176052', '00176053'],
     'neck_stem': ['0001D975', '000EC8B6'],
-    'plant_stem': ['001C4013', '001EE1FF', '000E0043'],
+    'plant_stem': ['001EE1FF'],
     # Long tools by the handle.
     'shaft_thin': ['0005238F', '000E376A', '00059AEE', '001C9A67', '000AF88F', '000822CB', '00059B11'],
-    'shaft_handle': ['00059AE1', '00140B2F', '00059B44', '000C9AD7', '00059B40'],
+    'shaft_handle': ['00059B44', '000C9AD7', '00059B40'],
     'shaft_center': ['0023C85C'],
     # Open containers and armour by an opening's rim.
     'rim_top': ['0005E1B1', '0005E1B6', '000AC91B', '000AC918', '000AC91A', '0001A333', '0001A32F', '0011DA11',
@@ -250,7 +356,9 @@ ASSIGN = {
     'rim_bottom': ['00154ABF', '00140C4E', '00140C4A', '00140C54', '001C67B4', '00248FDD'],
     # Flat boxes, boards and sheets by an edge.
     'edge': ['0005821E', '00159F0D', '001A6396', '001D33D2', '000E1FF6', '000E3782', '001CC26F',
-             '00034604', '001C67B1', '001921D8', '00248FD3', '0015799C'],
+             '00034604', '001C67B1', '001921D8', '00248FD3',
+             # Owner (2026-09-29): books by the side edge, thumb on the front cover, fingers behind.
+             '0015799C', '0015799E'],
     # Handle bars.
     'handle': ['0005927E', '00059AD1', '000FCE33', '0004B273', '001C7F23', '000BA073', '00140C3B', '000754E4', '00059AEC', '0003D3A8', '00059B0C',
                '00163A12'],
@@ -258,10 +366,20 @@ ASSIGN = {
     'apex_hook': ['00090E5E'],
     'pinch_thick': ['000195B5', '00059B3F', '0013FF41'],
     'fingertip': ['0017A772'],
+    # Owner reference photos, 2026-09-29.
+    'utensil': ['00059B10', '00140B29', '00060E8B'],
+    'knife': ['00059AE1', '00140B2F'],
+    'tape_claw': ['0004D1F2'],
+    # Plants and bundles by the stems (owner, razorgrain).
+    'stalk': ['000E0043', '000F742E', '001C4013', '001C400D', '000E34E9', '001C4011'],
+    'brim': ['00248FDE', '000E3710', '001E5F6C', '000E517D', '000316D4', '00144F04', '000F6D89', '000F6D86', '000F6D85',
+             '001FA250', '000A28D8', '000FC104', '001F9790', '000E5086', '000A36C0', '000B3F4D', '000A740E', '0014E58E',
+             '00118865', '000FC396', '000E2E2E', '000DF457', '0012571C'],
     # Too thick to pinch at an edge: carried flat on the palm.
     'tray': ['0006B165'],
 }
-READING = ['0008E739']
+# Clipboards and folders: fingers flat behind, thumb in front.
+READING = ['0008E739', '0022579F', '0001F92F', '0001CAD1']
 SIDE_HANDLE = []
 
 
@@ -273,6 +391,9 @@ def main(only=None):
                 continue
             triangles, name = assets.load(spec_id)
             spec = FAMILIES[family](triangles)
+            if spec is None:
+                print(f'{spec_id} {name}: no {family} found, spec left unchanged')
+                continue
             spec = {'form_id': spec_id, 'name': name, 'authored': f'manual family {family}', **spec}
             (SPECS / f'{spec_id}.json').write_text(json.dumps(spec, indent=2), encoding='utf-8')
             written.append(spec_id)

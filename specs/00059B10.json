@@ -1,0 +1,79 @@
+{
+  "form_id": "00059B10",
+  "name": "Plastic Spoon",
+  "authored": "manual family utensil",
+  "grip": "utensil",
+  "intent": "Eating grip: handle between thumb pad and index side, middle finger under it, ring and pinky curled, bowl forward and up.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "relaxed",
+    "pinky": "relaxed"
+  },
+  "relaxed_curl": 0.3,
+  "contact_segments": {
+    "index": "any",
+    "middle": "any"
+  },
+  "palm": "clear",
+  "axes": [
+    {
+      "object": [
+        -0.0004,
+        0.9996,
+        0.0281
+      ],
+      "hand": [
+        0.831,
+        -0.547,
+        -0.101
+      ],
+      "tolerance_deg": 20,
+      "symmetric": false
+    },
+    {
+      "object": [
+        -0.0018,
+        -0.0281,
+        0.9996
+      ],
+      "hand": [
+        0.0,
+        0.5,
+        -0.87
+      ],
+      "tolerance_deg": 60,
+      "symmetric": false
+    }
+  ],
+  "anchor": [
+    -0.011,
+    1.699,
+    0.431
+  ],
+  "anchor_hand": [
+    9.1,
+    -4.0,
+    -3.8
+  ],
+  "anchor_range": 2.5,
+  "pins": [
+    {
+      "object_point": [
+        -0.008,
+        -3.799,
+        0.276
+      ],
+      "hand_point": [
+        5.0,
+        -1.3,
+        -3.3
+      ],
+      "radius": 1.5
+    }
+  ],
+  "prior": [
+    "pen"
+  ]
+}

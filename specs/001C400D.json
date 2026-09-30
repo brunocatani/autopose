@@ -1,0 +1,47 @@
+{
+  "form_id": "001C400D",
+  "name": "Tato Flower",
+  "authored": "manual family stalk",
+  "grip": "shaft_power",
+  "intent": "Fist around the stems, leaves and heads free.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "contact",
+    "pinky": "contact"
+  },
+  "wrap": true,
+  "palm": "contact",
+  "thumb_opposition": true,
+  "axes": [
+    {
+      "object": [
+        -0.0484,
+        0.1331,
+        -0.9899
+      ],
+      "hand": [
+        0.34,
+        0.0,
+        -0.94
+      ],
+      "tolerance_deg": 20,
+      "symmetric": true
+    }
+  ],
+  "anchor": [
+    0.292,
+    -0.465,
+    -8.922
+  ],
+  "anchor_hand": [
+    6.4,
+    -3.7,
+    -0.4
+  ],
+  "anchor_range": 2.0,
+  "prior": [
+    "cylinder_bottle"
+  ]
+}

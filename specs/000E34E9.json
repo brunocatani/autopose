@@ -1,0 +1,47 @@
+{
+  "form_id": "000E34E9",
+  "name": "Mutated Fern Flower",
+  "authored": "manual family stalk",
+  "grip": "shaft_power",
+  "intent": "Fist around the stems, leaves and heads free.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "contact",
+    "pinky": "contact"
+  },
+  "wrap": true,
+  "palm": "contact",
+  "thumb_opposition": true,
+  "axes": [
+    {
+      "object": [
+        -0.0342,
+        0.5033,
+        0.8634
+      ],
+      "hand": [
+        0.34,
+        0.0,
+        -0.94
+      ],
+      "tolerance_deg": 20,
+      "symmetric": true
+    }
+  ],
+  "anchor": [
+    -0.111,
+    -3.931,
+    -8.469
+  ],
+  "anchor_hand": [
+    6.4,
+    -1.62,
+    -0.4
+  ],
+  "anchor_range": 2.0,
+  "prior": [
+    "knife"
+  ]
+}

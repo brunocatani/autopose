@@ -1,9 +1,9 @@
 {
   "form_id": "001C4013",
   "name": "Carrot Flower",
-  "authored": "manual family plant_stem",
-  "grip": "neck_wrap",
-  "intent": "Power grip around the neck or stem, item upright, thumb on top.",
+  "authored": "manual family stalk",
+  "grip": "shaft_power",
+  "intent": "Fist around the stems, leaves and heads free.",
   "fingers": {
     "thumb": "contact",
     "index": "contact",
@@ -17,9 +17,9 @@
   "axes": [
     {
       "object": [
-        0.0,
-        0.0,
-        1.0
+        -0.2685,
+        0.0407,
+        -0.9624
       ],
       "hand": [
         0.34,
@@ -27,22 +27,21 @@
         -0.94
       ],
       "tolerance_deg": 20,
-      "symmetric": false
+      "symmetric": true
     }
   ],
   "anchor": [
-    -5.557,
-    0.203,
-    -7.66
+    -6.759,
+    -0.119,
+    -11.191
   ],
   "anchor_hand": [
     6.4,
-    -2.04,
+    -1.69,
     -0.4
   ],
   "anchor_range": 2.0,
   "prior": [
-    "bottle",
-    "cylinder_bottle"
+    "knife"
   ]
 }

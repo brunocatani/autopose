@@ -1,0 +1,47 @@
+{
+  "form_id": "000F742E",
+  "name": "Carrot",
+  "authored": "manual family stalk",
+  "grip": "shaft_power",
+  "intent": "Fist around the stems, leaves and heads free.",
+  "fingers": {
+    "thumb": "contact",
+    "index": "contact",
+    "middle": "contact",
+    "ring": "contact",
+    "pinky": "contact"
+  },
+  "wrap": true,
+  "palm": "contact",
+  "thumb_opposition": true,
+  "axes": [
+    {
+      "object": [
+        -0.1513,
+        0.9882,
+        -0.0245
+      ],
+      "hand": [
+        0.34,
+        0.0,
+        -0.94
+      ],
+      "tolerance_deg": 20,
+      "symmetric": true
+    }
+  ],
+  "anchor": [
+    2.003,
+    -8.946,
+    10.586
+  ],
+  "anchor_hand": [
+    6.4,
+    -3.7,
+    -0.4
+  ],
+  "anchor_range": 2.0,
+  "prior": [
+    "cylinder_bottle"
+  ]
+}

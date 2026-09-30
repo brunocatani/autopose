@@ -1,9 +1,9 @@
 {
   "form_id": "00059AE1",
   "name": "Table Knife",
-  "authored": "manual family shaft_handle",
+  "authored": "manual family knife",
   "grip": "shaft_power",
-  "intent": "Power grip around the handle or shaft.",
+  "intent": "Cutting grip: fist around the handle, blade out of the thumb side.",
   "fingers": {
     "thumb": "contact",
     "index": "contact",
@@ -27,7 +27,7 @@
         -0.94
       ],
       "tolerance_deg": 20,
-      "symmetric": true
+      "symmetric": false
     }
   ],
   "anchor": [
