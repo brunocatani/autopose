@@ -16,7 +16,7 @@ from .config import DATA
 from .run import RESULTS, VIEWS, push
 
 SHEETS = DATA / 'sheets'
-CROP = (330, 280, 1130, 980)
+CROP = (0.55, 0.62)            # centred crop, as fractions of the render height (width, height)
 TILE = 360
 
 
@@ -34,7 +34,11 @@ def build(form_ids, views, name, hand='right'):
         y = r * (TILE + 22)
         draw.text((6, y + 4), caption, fill=(230, 230, 230))
         for c, path in enumerate(paths):
-            tile = Image.open(path).convert('RGB').crop(CROP).resize((TILE, int(TILE * (CROP[3] - CROP[1]) / (CROP[2] - CROP[0]))))
+            image = Image.open(path).convert('RGB')
+            w, h = image.size
+            cw, ch = CROP[0] * h, CROP[1] * h                   # the editor window may be any size
+            box = (int(w / 2 - cw / 2), int(h / 2 - ch / 2), int(w / 2 + cw / 2), int(h / 2 + ch / 2))
+            tile = image.crop(box).resize((TILE, int(TILE * ch / cw)))
             sheet.paste(tile, (c * TILE, y + 22))
     SHEETS.mkdir(parents=True, exist_ok=True)
     out = SHEETS / f'{name}.png'
