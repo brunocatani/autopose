@@ -133,18 +133,26 @@ class GraspModel:
     # ------------------------------------------------------------------ setup
     def _initial_rotation(self):
         axes = self.spec.axes
+        # A left spec carries the full target frame (handedness.py); start there, since symmetric
+        # grip axes alone may start the search half a turn away from it.
+        side = [a for a in axes if a.get('role') == 'left_side']
+        axes = side or axes
         if not axes:
             return np.array([0.0, 0.0, 0.0, 1.0])
         q = rotation_between(axes[0]['object'], axes[0]['hand'])
-        if len(axes) > 1:
-            # Twist about the first hand axis so the second object axis lands nearest its target.
-            h0 = unit(axes[0]['hand'])
-            o1 = quat_rotate(q, unit(axes[1]['object']))
-            t1 = unit(axes[1]['hand'])
-            o1p = unit(o1 - h0 * np.dot(o1, h0))
-            t1p = unit(t1 - h0 * np.dot(t1, h0))
+        h0 = unit(axes[0]['hand'])
+        for other in axes[1:]:
+            # Twist about the first hand axis so the next usable object axis lands nearest its target;
+            # an axis (nearly) parallel to the first one says nothing about the twist.
+            o1 = quat_rotate(q, unit(other['object']))
+            t1 = unit(other['hand'])
+            o1p = o1 - h0 * np.dot(o1, h0)
+            t1p = t1 - h0 * np.dot(t1, h0)
+            if np.linalg.norm(o1p) < 0.3 or np.linalg.norm(t1p) < 0.3:
+                continue
+            o1p, t1p = unit(o1p), unit(t1p)
             angle = math.atan2(np.dot(np.cross(o1p, t1p), h0), np.dot(o1p, t1p))
-            q = quat_mul(axis_angle_quat(h0 * angle), q)
+            return quat_mul(axis_angle_quat(h0 * angle), q)
         return q
 
     def decode(self, x):

@@ -19,7 +19,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 
 import numpy as np
 
-from . import assets, catalog, cmaes, editor
+from . import assets, catalog, cmaes, editor, handedness
 from .config import DATA, ROOT
 from .grasp import GraspModel, Spec
 from .rig import Rig, quat_to_matrix
@@ -43,6 +43,16 @@ def result_path(spec_id, hand):
     return RESULTS / f'{spec_id}.{hand}.json'
 
 
+def load_spec(spec_id, hand, triangles):
+    """The mesh's spec for one hand; the left one is placed from the right hand's searched pose."""
+    data = json.loads(spec_path(spec_id).read_text(encoding='utf-8'))
+    if hand == 'left':
+        right = result_path(spec_id, 'right')
+        data = handedness.left_spec(data, triangles, json.loads(right.read_text(encoding='utf-8'))
+                                    if right.exists() else None)
+    return Spec(data, hand)
+
+
 def grab_proxy(hand):
     """Offset Maker proxyOrigin: finger-base mean (its /6 included), y = -0.25, plus the proxy offset."""
     rest = Rig(hand).rest
@@ -54,8 +64,8 @@ def grab_proxy(hand):
 def _model(spec_id, hand):
     key = (spec_id, hand)
     if key not in _MODELS:
-        spec = Spec.load(spec_path(spec_id), hand)
         triangles, name = assets.load(spec_id)
+        spec = load_spec(spec_id, hand, triangles)
         _MODELS[key] = (GraspModel(triangles, spec), name)
         while len(_MODELS) > 3:
             _MODELS.popitem(last=False)

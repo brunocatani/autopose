@@ -16,7 +16,7 @@ import torch
 
 from .. import assets, run
 from ..geometry import Mesh
-from ..grasp import GraspModel, Spec
+from ..grasp import GraspModel
 from .model import MultiGraspModel
 
 WAVE = 48
@@ -83,7 +83,7 @@ def _prepare(job):
     """CPU worker: the pair's spec and voxelized mesh."""
     spec_id, hand = job
     triangles, name = assets.load(spec_id)
-    return spec_id, hand, Spec.load(run.spec_path(spec_id), hand), Mesh(triangles), triangles, name
+    return spec_id, hand, run.load_spec(spec_id, hand, triangles), Mesh(triangles), triangles, name
 
 
 def _starts(restarts, seed):

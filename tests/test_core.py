@@ -3,7 +3,7 @@ import unittest
 
 import numpy as np
 
-from autopose import cmaes, template
+from autopose import cmaes, handedness, template
 from autopose.geometry import Mesh
 from autopose.rig import axis_angle_quat, matrix_to_quat, quat_mul, quat_rotate, quat_to_matrix, slerp_extended
 
@@ -100,6 +100,35 @@ class TemplateTest(unittest.TestCase):
         got_rotation, got_anchor, _, _ = template.variants(record, sig_b)[0]
         np.testing.assert_allclose(got_anchor, rz @ (anchor * 1.5) + offset, atol=1e-6)
         np.testing.assert_allclose(got_rotation, rotation @ rz.T, atol=1e-6)
+
+
+class HandednessTest(unittest.TestCase):
+    RIGHT = {'rotation': [0.0, 0.0, 0.0, 1.0]}                   # object +Y faced the right palm
+
+    def spec(self, grip, anchor, axis_object):
+        return {'form_id': 'X', 'grip': grip, 'anchor': anchor, 'anchor_hand': [0, 0, 0],
+                'axes': [{'object': axis_object, 'hand': [0.34, 0, -0.94], 'symmetric': True}]}
+
+    def test_body_grip_keeps_anchor_and_faces_the_far_side(self):
+        tri = cube() * [1, 1.5, 4]              # a square section has diagonal symmetry axes
+        left = handedness.left_spec(self.spec('power_wrap', [0, 0, 0.5], [0, 0, 1]), tri, self.RIGHT)
+        np.testing.assert_allclose(left['anchor'], [0, 0, 0.5], atol=0.1)
+        # 12-triangle boxes give slightly tilted principal axes, so only the facing is checked.
+        self.assertLess(left['axes'][-2]['object'][1], -0.9)                               # palm on the far side
+        self.assertGreater(left['axes'][-1]['object'][0], 0.9)                             # mirrored, then turned
+
+    def test_flat_grip_moves_to_the_opposite_edge(self):
+        tri = cube() * [6, 4, 0.2]
+        left = handedness.left_spec(self.spec('edge_pinch', [2.5, 0, 0], [0, 0, 1]), tri, self.RIGHT)
+        np.testing.assert_allclose(left['anchor'], [-2.5, 0, 0], atol=0.05)   # centroid PCA of 12 triangles tilts slightly
+
+    def test_single_handle_keeps_the_mirror(self):
+        data = self.spec('handle_bar', [1, 0, 0], [0, 0, 1])
+        self.assertIs(handedness.left_spec(data, cube(), None), data)
+
+    def test_left_needs_the_right_search(self):
+        with self.assertRaises(ValueError):
+            handedness.left_spec(self.spec('power_wrap', [0, 0, 0], [0, 0, 1]), cube(), None)
 
 
 if __name__ == '__main__':

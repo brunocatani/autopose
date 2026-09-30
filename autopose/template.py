@@ -21,7 +21,7 @@ from . import assets, autospec, cmaes
 from .config import DATA
 from .grasp import GraspModel, Spec, quat_to_rotvec
 from .rig import matrix_to_quat, quat_mul, quat_to_matrix
-from .run import RESULTS, result_path, spec_path
+from .run import RESULTS, load_spec, result_path
 
 PROFILE_BINS = 8
 # Within one grip type, absolute size dominates; proportions and the thickness profile pick the member.
@@ -235,8 +235,8 @@ def transfer(template, sig, triangles, form_id, hand, refine_iterations=20):
 
 def score_under_own_spec(spec_id, hand, rotation, anchor, position, extras):
     """Energy of a transferred pose judged by the mesh's own grip spec (same scale as its searched pose)."""
-    spec = Spec.load(spec_path(spec_id), hand)
     triangles, _ = assets.load(spec_id)
+    spec = load_spec(spec_id, hand, triangles)
     model = GraspModel(triangles, spec)
     own_position = rotation @ (spec.anchor - anchor) + position
     x = np.concatenate([_x_for(model, rotation, own_position), extras])
