@@ -1,0 +1,12 @@
+{
+  "form_id": "00216215",
+  "name": "Dr. Virgil's File",
+  "grip": "owner_corner",
+  "template": "00184DA5",
+  "intent": "Owner's in-game grip: corner in a loose fist, thumb over the front, item hanging past the thumb.",
+  "anchor": [
+    16.2253,
+    -17.9844,
+    57.4526
+  ]
+}

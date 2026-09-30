@@ -1,0 +1,12 @@
+{
+  "form_id": "001A62D4",
+  "name": "You're SPECIAL!",
+  "grip": "owner_corner",
+  "template": "00184DA5",
+  "intent": "Owner's in-game grip: corner in a loose fist, thumb over the front, item hanging past the thumb.",
+  "anchor": [
+    14.6467,
+    4.5931,
+    0.4335
+  ]
+}

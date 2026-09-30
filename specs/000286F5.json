@@ -1,0 +1,12 @@
+{
+  "form_id": "000286F5",
+  "name": "Rolled Boston Bugle",
+  "grip": "owner_corner",
+  "template": "000347D5",
+  "intent": "Owner's in-game grip: corner in a loose fist, thumb over the front, item hanging past the thumb.",
+  "anchor": [
+    6.7568,
+    -10.9785,
+    0.0781
+  ]
+}

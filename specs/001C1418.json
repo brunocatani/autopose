@@ -1,0 +1,12 @@
+{
+  "form_id": "001C1418",
+  "name": "RobCo Fun",
+  "grip": "owner_corner",
+  "template": "00184DA5",
+  "intent": "Owner's in-game grip: corner in a loose fist, thumb over the front, item hanging past the thumb.",
+  "anchor": [
+    0.9313,
+    -16.4792,
+    0.7587
+  ]
+}

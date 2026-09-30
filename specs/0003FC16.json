@@ -1,0 +1,12 @@
+{
+  "form_id": "0003FC16",
+  "name": "Signal Interceptor Plans",
+  "grip": "owner_corner",
+  "template": "00184DA5",
+  "intent": "Owner's in-game grip: corner in a loose fist, thumb over the front, item hanging past the thumb.",
+  "anchor": [
+    8.9872,
+    -7.6658,
+    0.0082
+  ]
+}

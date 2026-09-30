@@ -1,0 +1,12 @@
+{
+  "form_id": "0001D394",
+  "name": "Sully's Journal",
+  "grip": "owner_corner",
+  "template": "00184DA5",
+  "intent": "Owner's in-game grip: corner in a loose fist, thumb over the front, item hanging past the thumb.",
+  "anchor": [
+    3.7866,
+    -3.167,
+    0.6037
+  ]
+}

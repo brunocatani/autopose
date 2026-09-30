@@ -1,0 +1,12 @@
+{
+  "form_id": "0022E326",
+  "name": "Blueprints",
+  "grip": "owner_corner",
+  "template": "00184DA5",
+  "intent": "Owner's in-game grip: corner in a loose fist, thumb over the front, item hanging past the thumb.",
+  "anchor": [
+    16.9917,
+    8.5128,
+    0.1714
+  ]
+}

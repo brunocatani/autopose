@@ -1,0 +1,12 @@
+{
+  "form_id": "00121F23",
+  "name": "Boston Bugle",
+  "grip": "owner_corner",
+  "template": "00184DA5",
+  "intent": "Owner's in-game grip: corner in a loose fist, thumb over the front, item hanging past the thumb.",
+  "anchor": [
+    8.7963,
+    11.1621,
+    0.4098
+  ]
+}

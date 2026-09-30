@@ -1,0 +1,12 @@
+{
+  "form_id": "000347D5",
+  "name": "Surgery Receipt",
+  "grip": "owner_corner",
+  "template": "00184DA5",
+  "intent": "Owner's in-game grip: corner in a loose fist, thumb over the front, item hanging past the thumb.",
+  "anchor": [
+    -3.7639,
+    7.5345,
+    0.2011
+  ]
+}

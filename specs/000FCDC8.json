@@ -1,0 +1,12 @@
+{
+  "form_id": "000FCDC8",
+  "name": "Late Edition Newspaper",
+  "grip": "owner_corner",
+  "template": "000347D5",
+  "intent": "Owner's in-game grip: corner in a loose fist, thumb over the front, item hanging past the thumb.",
+  "anchor": [
+    6.7566,
+    -10.9815,
+    0.0455
+  ]
+}
