@@ -1,0 +1,12 @@
+{
+  "form_id": "00023742",
+  "name": "RadAway",
+  "grip": "owner_corner",
+  "template": "00184DA5",
+  "intent": "Owner's in-game grip: corner in a loose fist, thumb over the front, item hanging past the thumb.",
+  "anchor": [
+    17.2501,
+    -7.8384,
+    2.372
+  ]
+}

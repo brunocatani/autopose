@@ -2,7 +2,7 @@
 
 The owner saved a comic (Taboo Tattoos) and a receipt (Surgery Receipt) in game on
 2026-09-30 and asked that comics, magazines, newspapers, notes and receipts take the
-same grip: one corner or end in a loose fist, thumb over the front, the item hanging
+same grip (RadAway too): one corner or end in a loose fist, thumb over the front, the item hanging
 diagonally past the thumb and index side. Each target keeps the owner's exact hand
 (finger joints included) at the matching corner of its own mesh:
 
@@ -29,6 +29,8 @@ from autopose.rig import matrix_to_quat, quat_to_matrix
 from autopose.run import RESULTS, SPECS, grab_proxy
 
 TEMPLATES = {'comic': '00184DA5', 'receipt': '000347D5'}
+# Objects outside the paper rule that the owner asked to hold the same way.
+EXTRA = {'00023742': 'comic'}          # RadAway bag (owner, 2026-09-30)
 STRIP_RATIO = 2.0                    # long/short edge; strips take the receipt, sheets the comic
 EXCLUDE = re.compile(r'holotape|holodisk|key\b|\bpen\b|pencil|textbook', re.I)   # books keep the side-edge grip
 
@@ -92,6 +94,8 @@ def targets():
             if l3 >= 4 or l1 < 7 or not (autospec.PAPER.search(name.lower()) or item['record_type'] == 'BOOK'):
                 continue
             chosen[spec_id] = (name, 'receipt' if l1 / l2 >= STRIP_RATIO else 'comic')
+    for spec_id, kind in EXTRA.items():
+        chosen[spec_id] = (assets.load(spec_id)[1], kind)
     return chosen
 
 
