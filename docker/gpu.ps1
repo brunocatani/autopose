@@ -8,5 +8,5 @@ if (-not (docker images -q $image)) { docker build -t $image (Join-Path $root 'd
 docker run --rm --gpus all `
     -v "${root}:/work" `
     -v "F:\fo4dev\personal_devtools\offset_maker:/offset_maker:ro" `
-    -v "F:\fo4dev\PROJECT_ROCK_V2\Docs\ROCK\docs\vanilla-grab-catalog:/catalog:ro" `
+    -v "F:\fo4dev\personal_devtools\offset_maker\data\vanilla-grab-catalog:/catalog:ro" `
     $image @args
